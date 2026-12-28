@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#0b0c15;overflow:hidden}iframe{width:1700px;height:1536px;border:0;display:block}</style><body><script type="module">
+/* 半边脸最左边那一条，给启动器贴在侧栏上：一个画布单位 2.4 像素，最左是 -10，最上是 106.88 */
+import {still,REST} from './scene.mjs';let s=still(undefined,{...REST}).replace('<g class="f">','<g transform="translate(24)">').replace(/<svg x="[^"]*%" y="[^"]*%" overflow="visible"><path class="du"[^>]*\/><\/svg>/g,'').replace('<rect width="100%" height="100%" fill="url(#t)"/>','').replace(/<rect class="n"[^>]*>/,'');
+const f=document.createElement('iframe');f.srcdoc='<style>html,body{margin:0;height:100%;overflow:hidden}body>svg{display:block;width:100%;height:100%}</style>'+s;document.body.append(f);window.go=new Promise(r=>f.onload=()=>setTimeout(()=>r(s.includes('translate(24)')+' '+(s.match(/class="du"/g)||[]).length),500))</script>

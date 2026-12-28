@@ -1,0 +1,13 @@
+/* 新 C02 设定图里裁下来、放大过的三个角度：去掉白底和量身高的虚线，存成透明底。CUT=[名字, 衣服大概在哪(不当成洞), 虚线在第几行] */
+const cutOut=async(name,cloth,rows)=>{const c=await canvasOf('/dev/gemini/up/'+name+'.png');size(c.width,c.height);const D=dataOf(c),near=y=>rows.some(r=>Math.abs(y-r)<11),V=i=>Math.max(D[i*4],D[i*4+1],D[i*4+2]),L=i=>Math.min(D[i*4],D[i*4+1],D[i*4+2]);
+ const pass=i=>{const v=V(i),l=L(i);return l>=240||near(i/W|0)&&v-l<34&&l>=120},seeds=[];for(let x=0;x<W;x+=6)seeds.push(x,(H-1)*W+x);for(let y=0;y<H;y+=6)seeds.push(y*W,y*W+W-1);let bg=flood(seeds,pass);
+ /* 头发之间围起来的白洞 */const cl=cloth?poly(...cloth):M(),w=M();for(let i=0;i<N;i++)w[i]=!bg[i]&&!cl[i]&&L(i)>=236&&V(i)-L(i)<16?1:0;const holes=[];for(const b of blobs(w))if(b.n>40){holes.push([b.n,...b.box.map(Math.round)]);for(const i of b.px)bg[i]=1}
+ bg=or(bg,flood([...Array(N).keys()].filter(i=>bg[i]&&(i%7===0)),i=>L(i)>=222&&V(i)-L(i)<20&&!cl[i]));
+ /* 头发边上剩的白渣：挨着外面、发白的都算外面；衣服那边不动 */const nb=dist(bg,14),sc=M();for(let i=0;i<N;i++)sc[i]=!bg[i]&&!cl[i]&&nb[i]<13&&L(i)>=150&&V(i)-L(i)<58?1:0;bg=or(bg,flood([...Array(N).keys()].filter(i=>sc[i]&&nb[i]<=1.5),i=>sc[i]));
+ {/* 飞在外面的小点 */const k=M();for(let i=0;i<N;i++)k[i]=bg[i]?0:1;for(const b of blobs(k))if(b.n<3000)for(const i of b.px)bg[i]=1}
+ const d=dist(bg,7),o=c.getContext('2d').getImageData(0,0,W,H);for(let i=0;i<N;i++){if(bg[i]){o.data[i*4+3]=0;continue}if(d[i]>5)continue;/* 边上：颜色取旁边最深的线，按掺了多少白算透明 */const x=i%W,y=i/W|0;let best=1e9,f=i;for(let v=-5;v<=5;v++)for(let u=-5;u<=5;u++){const X=x+u,Y=y+v;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(bg[j])continue;const q=D[j*4]*.3+D[j*4+1]*.59+D[j*4+2]*.11;if(q<best){best=q;f=j}}const q=D[i*4]*.3+D[i*4+1]*.59+D[i*4+2]*.11,a=Math.max(0,Math.min(1,(253-q)/Math.max(40,253-best)));const m=Math.max(a,Math.min(1,Math.max(0,(d[i]-2.4)/2.6)));for(let k=0;k<3;k++)o.data[i*4+k]=Math.round(D[i*4+k]*Math.min(1,Math.max(0,(d[i]-2.4)/2.6))+D[f*4+k]*(1-Math.min(1,Math.max(0,(d[i]-2.4)/2.6))));o.data[i*4+3]=Math.round(m*255)}
+ const r=mk(W,H);r.getContext('2d').putImageData(o,0,0);return [r,holes]};
+
+const CLOTH={c2_front:[[[430,690],[720,690],[900,880],[1010,1100],[930,1140],[1060,1370],[1060,1600],[80,1600],[90,1400],[250,1190],[170,1120],[320,850]],[[380,1500],[760,1500],[760,1784],[380,1784]],[[870,470],[1000,470],[1000,690],[860,690]],[[340,380],[840,380],[840,700],[340,700]]],
+ c2_side:[[[300,660],[560,640],[640,900],[700,1200],[940,1480],[940,1620],[20,1620],[60,1400],[250,1000]],[[300,1500],[560,1500],[560,1784],[300,1784]],[[640,480],[760,480],[760,700],[640,700]],[[190,380],[420,380],[420,700],[190,700]]],
+ c2_back:[[[240,1000],[860,1000],[1000,1500],[1000,1620],[60,1620],[60,1500]],[[300,1500],[720,1500],[720,1784],[300,1784]]]};

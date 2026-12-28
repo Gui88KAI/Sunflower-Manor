@@ -1,0 +1,2 @@
+/* 起点图：正面、朝右、朝左、闭着眼（摸头用）、拎起来、往右看，1080×1920 纯蓝底，一个单位 1.4 像素，脚底中间在 (540,1750) */
+for(const [n,o] of [['base','正'],['sideR','右'],['side','左'],['happy','闭'],['held','拎'],['lookR','看右']]){const c=mk(1080,1920),g=c.getContext('2d');g.fillStyle='#0046fe';g.fillRect(0,0,1080,1920);g.imageSmoothingQuality='high';const m=await girl(n),z=GIRL*1.4;g.drawImage(small(m,m.width*z,m.height*z),540-FEET[0]*z,1750-FEET[1]*z);await save('_p_'+o+'.png',c)}return 'ok'

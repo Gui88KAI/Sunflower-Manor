@@ -1,0 +1,3 @@
+#!/bin/bash
+# 只看站着：bash dev/影/站.sh 时段 [x0,y0,x1,y1 屏幕比例] → dev/_st_时段.png（真屏幕大小）
+EDGE="--ignore-gpu-blocklist" timeout 80 node dev/drive.js "http://127.0.0.1:5199/dev/%E6%B5%8B%E8%AF%95/pup.html?nofilm=1" ${SIZE:-2560x1440} "const p=ClaudeStartup.play({time:'$1',choose:false,stay:true,sound:false,seed:5}),c=p.controller;await c.loaded;await c.advance(120);window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));for(let i=0;i<120;i++){const s=await c.advance(90);if(s.settled)break}for(let i=0;i<14;i++)await c.advance(200);const B=[${2:-.64,.72,.86,1.0}],k=snap(Math.round((B[2]-B[0])*innerWidth),Math.round((B[3]-B[1])*innerHeight),B);await fetch('/save?name=_st_$1.png',{method:'POST',body:k.toDataURL('image/png')});return [k.width,k.height]"

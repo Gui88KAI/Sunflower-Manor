@@ -1,0 +1,3 @@
+#!/bin/bash
+# 看装进插件的那份页面：海报、半边脸各拍一张。bash dev/影/页.sh 地址 → dev/_p_海报.jpg、_p_脸.jpg
+EDGE="--ignore-gpu-blocklist" timeout 115 node dev/drive.js "$1" ${SIZE:-1600x900} "await new Promise(r=>setTimeout(r,1500));window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));for(let i=0;i<80;i++){await new Promise(r=>setTimeout(r,150));if(document.getElementById('again').classList.contains('on'))break}return document.title~~nap:2600~~shot:_p_海报.jpg~~${2:-document.getElementById('enter').click();return 1}~~nap:6500~~shot:_p_脸.jpg~~return [document.title,!!document.getElementById('claude-home')]"

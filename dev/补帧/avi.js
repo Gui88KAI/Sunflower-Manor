@@ -1,0 +1,8 @@
+// 把两张底子存成没有压缩的小视频（A A B B），交给主机显卡补中间几张。ROI 是原图格子里的一块 [x, y, 宽, 高]，4 倍大
+{const k=4,[X,Y,W0,H0]=ROI,W=W0*k,H=H0*k,row=W*3+3&~3,size=row*H,frames=[];
+for(const n of PAIR){const c=await compose(KS[n],k),d=c.getContext('2d').getImageData(X*k,Y*k,W,H).data,b=new Uint8Array(size);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=((H-1-y)*W+x)*4,t=y*row+x*3,a=d[s+3]/255;b[t]=d[s+2]*a+253*(1-a);b[t+1]=d[s+1]*a+93*(1-a);b[t+2]=d[s]*a+38*(1-a)}frames.push(b)}
+const list=[frames[0],frames[0],frames[1],frames[1]],N=list.length,FPS=4,buf=new Uint8Array(size*N+8*N+16*N+4096),v=new DataView(buf.buffer);let p=0;const S=s=>{for(const c of s)buf[p++]=c.charCodeAt(0)},I=n=>{v.setUint32(p,n,true);p+=4},H2=n=>{v.setUint16(p,n,true);p+=2},hold=()=>{const a=p;p+=4;return a},end=a=>v.setUint32(a,p-a-4,true);
+S('RIFF');const riff=hold();S('AVI ');S('LIST');const hdrl=hold();S('hdrl');S('avih');I(56);I(1e6/FPS);I(size*FPS);I(0);I(16);I(N);I(0);I(1);I(size);I(W);I(H);I(0);I(0);I(0);I(0);
+S('LIST');const strl=hold();S('strl');S('strh');I(56);S('vids');S('DIB ');I(0);H2(0);H2(0);I(0);I(1);I(FPS);I(0);I(N);I(size);I(0xffffffff);I(0);H2(0);H2(0);H2(W);H2(H);S('strf');I(40);I(40);I(W);I(H);H2(1);H2(24);I(0);I(size);I(0);I(0);I(0);I(0);end(strl);end(hdrl);
+S('LIST');const movi=hold(),base=p;S('movi');const at=[];for(const f of list){at.push(p-base);S('00db');I(size);buf.set(f,p);p+=size}end(movi);S('idx1');I(16*N);for(const a of at){S('00db');I(16);I(a);I(size)}end(riff);
+const u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(new Blob([buf.slice(0,p)]))});await fetch('/save?name='+OUT,{method:'POST',body:u});return [W,H,p]}

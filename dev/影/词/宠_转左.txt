@@ -1,0 +1,12 @@
+Animate as a hand-drawn 2D anime clip. The FIRST picture is the first frame, exactly. The SECOND picture is the last frame, exactly: the same girl seen exactly from the side, facing the left side of the picture, at the same place in the frame, the same size. The girl keeps the same face, hairstyle, clothes, colours, proportions, size and clean outlines in every frame. The camera never moves: no zoom, no pan, no shake. The background stays one flat pure blue colour in every frame.
+She is a small chibi girl with a big head and a small body. She is a well-mannered young lady and moves lightly and gracefully, like a very well animated game mascot: head, shoulders and waist move together, and the long hair, the sleeves and the skirt follow a moment later. Soft and smooth, never stiff, never like a puppet.
+
+What she does:
+0-0.8 s: she turns a quarter turn on the spot towards the left side of the picture, in one flowing movement: first her eyes and her head, then her shoulders, then her whole body, with two small light steps on the spot, until she stands exactly as in the SECOND picture. Her long hair, the sleeves and the skirt swing round a moment later.
+0.8-1.6 s: hair, sleeves and skirt settle.
+1.6-10 s: she stands still, exactly as in the SECOND picture, breathing calmly.
+
+She turns only once, only a quarter turn, only towards the left side of the picture. She never shows her back, she never turns back. While she turns, the sunflower and the black bow on the right side of the picture move with her head towards the middle, as in the SECOND picture.
+The middle of her body stays in the middle of the picture and her size never changes. Her boots stay on the same ground line: no hopping, no jumping, no bouncing, no walking away, no crossing of the legs.
+Her lips stay together, a small calm smile. She never opens her mouth, she never talks.
+She is alone in the picture. She always has exactly two arms and two hands. In the gaps between the strands of her hair there is only the plain blue background. Everything stays completely inside the picture. No sparkles, no hearts, no motion lines, no shadow on the ground, no text.

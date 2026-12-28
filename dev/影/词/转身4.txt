@@ -1,0 +1,18 @@
+Animate this exact illustration as a hand-drawn 2D anime clip. The first frame is exactly this picture, and by the end she has returned to exactly this same pose.
+
+What she does: she turns her back to the viewer, looks back over her shoulder, and turns back again THE SAME WAY SHE CAME. She only ever turns towards the left side of the picture; she never makes a full circle and never turns to the right side.
+0-1 s: she glances to the left side of the picture, her head turns first, then her shoulders.
+1-3 s: she turns away to the left on the spot until her back is towards the viewer; her long hair and the layered skirt swing after her in a wide soft arc and settle down her back.
+3-6 s: standing with her back to the viewer, she slowly turns only her head and looks back over her left shoulder at the viewer, her face in three-quarter profile, blinks once and gives a small soft smile. She holds this calmly while the hair and ribbons drift.
+6-8.5 s: she turns back the same way until she faces the viewer again; hair and skirt swing round after her.
+8.5-10 s: hair and skirt overshoot a little, swing back and come to rest, exactly in the starting pose: one hand holding the closed dark book by her hip, the other resting on that wrist.
+
+HER FEET: she turns around her own axis, as if standing on a small turntable. She does it with three or four tiny calm steps in place: one boot is lifted just a little, turns, and is set down flat again right beside the other. Both boots always stay under her body on the same small spot and on the same ground line; seen from the back one sees the two heels side by side. They never slide, never pass through each other, never stretch, and she never comes closer to the viewer or grows larger. In the last second both boots stand exactly as in the first frame, soles flat on the ground.
+THE BOOK: the hand on the left side of the picture holds the closed dark book by its spine from the first frame to the last. She never lets go of it: it is in that hand while she turns away, while her back is to the viewer, while she turns back and while the skirt swings. The other hand is empty.
+From behind one sees: her long loose copper-orange curls covering her back down to the hips, a braid across the back of her head with the black bow and the sunflower at its side, the laced black corset with a black bow, the white overskirt with black and orange panels and gold embroidery.
+
+Long hair, the layered skirt, ribbons, tassels and sleeves react to every movement with natural weight and a slight delay, stirred by a light breeze. Her whole body takes part: weight shift, hips, shoulders, neck and head all follow the motion; nothing moves alone.
+
+Keep strictly: the same drawing style, clean line art and colours, the same face, the same amber eyes, the same outfit and every ornament, the sunflower with the black bow and white tassels in her hair, the correct number of fingers. Her mouth stays closed, only a small soft smile. No extra objects.
+Camera completely locked: no zoom, no pan, no cut. Her whole body from head to boots stays inside the frame the whole time.
+The background is a perfectly flat, uniform pure blue (#1F5BFF) in every frame: no floor, no shadow, no gradient, no glow, no particles, no text. No sound needed.

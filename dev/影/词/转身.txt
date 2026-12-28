@@ -1,0 +1,15 @@
+Animate the first picture as a hand-drawn 2D anime clip. The first frame is exactly the first picture, and by the end she has returned to exactly that same pose. The second picture is only a design reference that shows the same girl from the side and from behind; use it to draw the back of her hair (half braided, long loose curls), the black bow with the sunflower, the blouse, the corset and the skirt correctly. Never show the second picture itself, its white background, its lines or its text.
+
+What she does: she turns around once on the spot, lightly and gracefully, as if showing her dress.
+0-1.5 s: she looks to the side, her shoulders begin to turn, then her hips follow.
+1.5-4 s: with two or three small steps on the spot she turns until her back is to the viewer; her long hair and the layered skirt swing out in a wide soft arc and lag behind her body.
+4-6 s: with her back to the viewer she looks back over her shoulder at the viewer and gives a small soft smile.
+6-8.5 s: she keeps turning in the same direction with small steps until she faces the viewer again, hair and skirt swinging round after her.
+8.5-10 s: hair and skirt overshoot a little, swing back and come to rest; her hands are as at the start, one hand holding the closed dark book by her hip, the other resting on that wrist, exactly in the starting pose.
+She stays at the same place in the frame, she does not walk away, and her size does not change.
+
+Long hair, the layered skirt, ribbons, tassels and sleeves react to every movement with natural weight and a slight delay, stirred by a light breeze. Her whole body takes part: weight shift, hips, shoulders, neck and head all follow the motion; nothing moves alone.
+
+Keep strictly: the same drawing style, clean line art and colours, the same face, the same amber eyes, the same outfit and every ornament, the sunflower with the black bow and white tassels in her hair, the correct number of fingers. Her mouth stays closed, only a small soft smile. No extra objects.
+Camera completely locked: no zoom, no pan, no cut. Her whole body from head to boots stays inside the frame the whole time.
+The background is a perfectly flat, uniform pure blue (#1F5BFF) in every frame: no floor, no shadow, no gradient, no glow, no particles, no text. No sound needed.

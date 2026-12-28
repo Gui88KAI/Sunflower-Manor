@@ -1,0 +1,1 @@
+const s=await sword(),w=s.width,h=s.height,d=s.getContext('2d').getImageData(0,0,w,h).data,u=LONG/h,row=y=>{let l=w,r=0;for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){l=Math.min(l,x);r=Math.max(r,x)}return [((l-w/2)*u).toFixed(1),((r-w/2)*u).toFixed(1)]};return [w,h,'剑身宽',row(Math.round(h*.6)),'护手',row(Math.round(h*.255)),row(Math.round(h*.27))]

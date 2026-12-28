@@ -1,0 +1,8 @@
+Turn the attached landscape picture into a flat segmentation map. Same frame, same size, identical outlines and positions, nothing moved.
+
+Use only three pure, flat, uniform colours and nothing else:
+- pure green, RGB 0 255 0, for everything that belongs to the earth: land, hills, trees, houses, towers, spires, banners, bridges, ships, mist lying on the land, and all water;
+- pure red, RGB 255 0 0, for the thick, clearly shaped clouds;
+- pure blue, RGB 0 0 255, for the open sky, including its thin transparent veils of cloud.
+
+Hard clean edges, no shading, no gradients, no outlines, no texture, no text.

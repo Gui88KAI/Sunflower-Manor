@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222"><script type="module">
+/* 主页面那张原画 → 启动器用的素材（用法见 原画.sh）。打光用 home.js 里自己的那段着色代码，颜色和本地那页一模一样。
+   face.jpg  整张画，睁着眼，1984×2645，已经打好光、落在底色上
+   lids.jpg  眼皮从睁开到闭上一格一格竖着叠，每格 608×392，也打好光；中间的几格是主机的 RTX 补的
+   light.png 红是线稿、绿是每一笔的先后，头发上那道光顺着它走，972×1296 */
+const q=new URLSearchParams(location.search),W=1984,H=2645,GROUND=[11,12,21],LIGHT=[.94,.97,1.08],SKY=[.40,.52,1],GOLD=[1,.72,.36];
+const EYE=[128,576,608,392];                                  // 眼睛这一块在 1296×1728 的画里的位置
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('打不开 '+u));i.src=u});
+const save=async(c,n,k)=>{const b=await new Promise(r=>c.toBlob(r,n.endsWith('jpg')?'image/jpeg':'image/png',k)),u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});await fetch('/save?name='+n,{method:'POST',body:u});return n+' '+c.width+'x'+c.height+' '+b.size};
+await new Promise((y,n)=>{const e=document.createElement('script');e.src='/claude-startup/face.js';e.onload=y;e.onerror=n;document.head.append(e)});const art=window.ClaudeFace;
+
+/* 着色代码从 home.js 里原样取出来，只改四处：头发不飘、不要那道走过去的光、右边淡进底色、整张不透明 */
+const swap=(s,a,b)=>{if(!s.includes(a))throw new Error('home.js 变了，找不到：'+a);return s.replace(a,()=>b)};
+let FRAG=/var FRAG = `([\s\S]*?)`/.exec(await (await fetch('/claude-startup/home.js?'+Date.now())).text())[1];
+FRAG=swap(FRAG,'vec2 q = p + far * vec2(','vec2 q = p + 0. * far * vec2(');FRAG=swap(FRAG,'if (run > .01)','if (false)');FRAG=swap(FRAG,'o = vec4((c + ink) * edge, al) * uShow;','o = vec4((c + ink) * edge + uGround * (1. - edge), 1.);');
+
+/** 画一张：paint 是整张画（多大都行），lid 眼皮在哪（0 睁 1 半睁 2 快闭上 3 闭着），出来 w×h */
+const eyes=await img(art.eyes);
+function lit(paint,lid,w,h){
+  const c=mk(w,h),gl=c.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true}),p=gl.createProgram();
+  for(const [k,s] of [[gl.VERTEX_SHADER,'#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'],[gl.FRAGMENT_SHADER,FRAG]]){const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
+  gl.linkProgram(p);gl.useProgram(p);const L=n=>gl.getUniformLocation(p,n),none=mk(4,4);
+  [paint,eyes,none,none].forEach((im,n)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)});
+  ['uPaint','uEyes','uLine','uOrder'].forEach((n,i)=>gl.uniform1i(L(n),i));gl.uniform2f(L('uRes'),w,h);gl.uniform2f(L('uLook'),0,0);gl.uniform4f(L('uFit'),0,0,w,h);gl.uniform4fv(L('uEye'),art.eye);gl.uniform4fv(L('uEyesAt'),art.eyesAt);gl.uniform4f(L('uKnot'),...art.knot,0);
+  gl.uniform3fv(L('uLight'),LIGHT);gl.uniform3fv(L('uSky'),SKY);gl.uniform3fv(L('uGold'),GOLD);gl.uniform3fv(L('uGround'),GROUND.map(v=>v/255));for(const [n,v] of [['uT',0],['uLid',lid],['uDraw',1.3],['uFill',1],['uWake',0],['uShow',1]])gl.uniform1f(L(n),v);
+  gl.viewport(0,0,w,h);gl.drawArrays(gl.TRIANGLES,0,3);const out=mk(w,h);out.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0);gl.getExtension('WEBGL_lose_context').loseContext();return out;
+}
+/** 放大过的整张画，右下角那个星形标记用旁边的盖掉（和 face_bake.js 一样） */
+async function whole(){const i=await img('/dev/gemini/up/fn.png'),c=mk(i.width,i.height),g=c.getContext('2d');g.drawImage(i,0,0);const o=c.width/864,cx=804*o,cy=1092*o,R=30*o,t=mk(R*2,R*2),s=t.getContext('2d');s.drawImage(c,cx-R-54*o,cy-R-16*o,R*2,R*2,0,0,R*2,R*2);const m=s.createRadialGradient(R,R,R*.55,R,R,R);m.addColorStop(0,'#000');m.addColorStop(1,'rgba(0,0,0,0)');s.globalCompositeOperation='destination-in';s.fillStyle=m;s.fillRect(0,0,R*2,R*2);g.drawImage(t,cx-R,cy-R);g.drawImage(c,0,4*o,c.width,2*o,0,0,c.width,4*o);return c}
+/** 眼睛那一块的四格：睁、半睁、快闭上、闭着 */
+async function keys(){const p=await img(art.paint),[x,y,w,h]=EYE;return [0,1,2,3].map(l=>{const c=mk(w,h);c.getContext('2d',{willReadFrequently:true}).drawImage(lit(p,l,1296,1728),-x,-y);return c})}
+
+/** 不压缩的小视频，一张一格 */
+async function avi(pics,name){const w=pics[0].width,h=pics[0].height,row=w*3+3&~3,size=row*h,n=pics.length,FPS=4,buf=new Uint8Array(size*n+24*n+4096),v=new DataView(buf.buffer);let p=0;const s=t=>{for(const c of t)buf[p++]=c.charCodeAt(0)},I=a=>{v.setUint32(p,a,true);p+=4},J=a=>{v.setUint16(p,a,true);p+=2},hold=()=>{const a=p;p+=4;return a},end=a=>v.setUint32(a,p-a-4,true);
+  s('RIFF');const riff=hold();s('AVI ');s('LIST');const hd=hold();s('hdrl');s('avih');I(56);I(1e6/FPS);I(size*FPS);I(0);I(16);I(n);I(0);I(1);I(size);I(w);I(h);I(0);I(0);I(0);I(0);
+  s('LIST');const st=hold();s('strl');s('strh');I(56);s('vids');s('DIB ');I(0);J(0);J(0);I(0);I(1);I(FPS);I(0);I(n);I(size);I(0xffffffff);I(0);J(0);J(0);J(w);J(h);s('strf');I(40);I(40);I(w);I(h);J(1);J(24);I(0);I(size);I(0);I(0);I(0);I(0);end(st);end(hd);
+  s('LIST');const mv=hold(),base=p;s('movi');const at=[];for(const c of pics){const o=c.getContext('2d').getImageData(0,0,w,h).data;at.push(p-base);s('00db');I(size);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((h-1-y)*w+x)*4,t=p+y*row+x*3;buf[t]=o[i+2];buf[t+1]=o[i+1];buf[t+2]=o[i]}p+=size}end(mv);s('idx1');I(16*n);for(const a of at){s('00db');I(16);I(a);I(size)}end(riff);
+  const u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(new Blob([buf.slice(0,p)]))});await fetch('/save?name='+name,{method:'POST',body:u});return p}
+/** 从补好的录像里取第几格 */
+const frames=async(url,list,fps)=>{const b=await (await fetch(url+'?'+Date.now())).blob(),v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(b);await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('视频打不开 '+(v.error&&v.error.message)))});const out=[];for(const i of list){await new Promise(r=>{v.onseeked=r;v.currentTime=(i+.5)/fps});await new Promise(r=>setTimeout(r,50));const c=mk(v.videoWidth,v.videoHeight);c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0);out.push(c)}return out};
+/* 补出来的六十格里挑几格，让上睫毛每一步走得差不多远 */
+const PICK=(q.get('pick')||'3,6,9,12,17,22,26,30,34,39,45,50,55,60').split(',').map(Number);
+
+window.go=(async()=>{
+  const step=q.get('step');
+  if(step==='face')return await save(lit(await whole(),0,W,H),'face.jpg',.94);
+  if(step==='light'){const [l,o]=await Promise.all([img(art.line),img(art.order)]),w=l.width,h=l.height,R=i=>{const c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(i,0,0,w,h);return g.getImageData(0,0,w,h)},a=R(l),b=R(o);for(let i=0;i<a.data.length;i+=4){a.data[i+1]=b.data[i];a.data[i+2]=0}const c=mk(w,h);c.getContext('2d').putImageData(a,0,0);return await save(c,'light.png')}
+  if(step==='send'){const K=await keys(),c=mk(608,392*4);K.forEach((k,i)=>c.getContext('2d').drawImage(k,0,392*i));await save(c,'_keys.jpg',.92);return 'sent '+await avi(K,'lids_in.avi')}
+  if(step==='raw'){const list=(q.get('list')||'0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60').split(',').map(Number),F=await frames(q.get('v'),list,80),c=mk(4*456,Math.ceil(list.length/4)*294),g=c.getContext('2d');F.forEach((f,i)=>{g.drawImage(f,i%4*456,(i/4|0)*294,456,294);g.fillStyle='#fff';g.font='20px Arial';g.fillText(list[i],i%4*456+6,(i/4|0)*294+22)});await save(c,'_raw.jpg',.9);return [F[0].width,F[0].height]}
+  if(step==='lids'){
+    const K=await keys(),F=await frames(q.get('v'),[0,...PICK],80),w=608,h=392,want=K[0].getContext('2d').getImageData(0,0,w,h).data,first=F[0].getContext('2d').getImageData(0,0,w,h).data;
+    /* 录像里的颜色和送去的差一点：第一格就是睁着眼的原图，照它对回来，每个颜色一条直线 */
+    const fit=[0,1,2].map(c=>{let n=0,sx=0,sy=0,xx=0,xy=0;for(let i=c;i<want.length;i+=12){const x=first[i],y=want[i];n++;sx+=x;sy+=y;xx+=x*x;xy+=x*y}const a=(n*xy-sx*sy)/(n*xx-sx*sx);return [a,(sy-a*sx)/n]});
+    const c=mk(w,h*PICK.length),g=c.getContext('2d');F.slice(1).forEach((f,n)=>{const x=f.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4)for(let j=0;j<3;j++)d.data[i+j]=fit[j][0]*d.data[i+j]+fit[j][1]+.5;g.putImageData(d,0,n*h)});
+    return [await save(c,'lids.jpg',.93),fit.map(f=>f.map(v=>+v.toFixed(3)))]
+  }
+})();
+</script>

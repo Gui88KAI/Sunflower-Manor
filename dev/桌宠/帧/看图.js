@@ -1,0 +1,2 @@
+/* 原图和画回来的并排看：SEE=[名字…]，底下一排放大脸 */
+const V=mk(400*(SEE.length+1),533+300),vg=V.getContext('2d');vg.imageSmoothingQuality='high';let X=0;for(const u of [D+'base_front.png',...SEE.map(n=>D+encodeURIComponent('原')+'/'+n+'.png')]){const i=await img(u),k=i.width/1752;vg.drawImage(i,X,0,400,533);vg.drawImage(i,520*k,780*k,680*k,510*k,X,533,400,300);X+=400}vg.fillStyle='#fff';vg.font='16px Arial';['base',...SEE].forEach((n,i)=>vg.fillText(n,i*400+6,18));return save(V,'_p1.jpg',.92)

@@ -1,0 +1,2 @@
+/* 看补出来的一段：PAIR 是第几段，STEPS 倍数，BOX 半尺寸里看哪一块 [x,y,宽,高] */
+const list=[];for(let k=0;k<=STEPS;k++)list.push(PAIR*2*STEPS+k);const fs=await frames(D+'%E7%89%87_all.mp4',list,2*STEPS);const [x,y,w,h]=BOX,z=Math.min(1,1950/(w*fs.length)*1),k=mk(Math.round(w*z)*fs.length,Math.round(h*z)),g=k.getContext('2d');g.imageSmoothingQuality='high';fs.forEach((f,i)=>g.drawImage(f,x,y,w,h,i*Math.round(w*z),0,Math.round(w*z),Math.round(h*z)));return save(k,'_p2.jpg',.92)

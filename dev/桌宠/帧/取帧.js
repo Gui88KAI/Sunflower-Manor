@@ -1,0 +1,4 @@
+/* 把主机补好的视频拆回一张张画（做法同 dev/补帧/unvid.js）。frames(地址, [第几帧…], 每秒几帧) → 画布 */
+/* 视频是按 BT.601 编的，浏览器按 709 解，颜色会偏红，换算回去 */
+const fix601=(g,c)=>{const im=g.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],Y=.2126*r+.7152*gg+.0722*b,Cb=(b-Y)/1.8556,Cr=(r-Y)/1.5748;d[i]=Y+1.402*Cr;d[i+1]=Y-.344136*Cb-.714136*Cr;d[i+2]=Y+1.772*Cb}g.putImageData(im,0,0)};
+const frames=async(url,list,fps)=>{const b=await (await fetch(url)).blob(),v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(b);await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('视频打不开 '+(v.error&&v.error.message)))});const out=[];for(const i of list){await new Promise(r=>{v.onseeked=r;v.currentTime=(i+.5)/fps});await new Promise(r=>setTimeout(r,30));const c=mk(v.videoWidth,v.videoHeight);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,0,0);fix601(g,c);out.push(c)}return out};

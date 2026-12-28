@@ -1,0 +1,12 @@
+{
+  "wave": { "rate": 1.0, "free": [0.45, 5.5], "pose": 2.4 },
+  "idle": { "rate": 1.0, "free": [99, 0], "pose": 0 },
+  "read": { "rate": 1.0, "free": [0.3, 8.8], "pose": 5.0 },
+  "bow":  { "rate": 1.05, "free": [0.4, 8.2], "pose": 4.2, "cues": [[3.1, "ripple", 0.6], [3.5, "ripple", 0.4]] },
+  "turn": { "rate": 1.05, "free": [0.5, 8.4], "pose": 5.0, "cues": [[1.0, "gust", 0.6], [6.4, "gust", 0.5]] },
+  "shy":  { "rate": 1.0, "free": [0.5, 6.4], "pose": 3.0 },
+  "hop":  { "rate": 1.05, "free": [0.3, 5.9], "pose": 0, "cues": [[2.42, "splash", 0.7]] },
+  "sit":  { "rate": 1.1, "pose": 0, "cues": [[3.55, "ripple", 0.6]] },
+  "rise": { "rate": 1.6, "pose": 0 },
+  "seat": { "rate": 1.0, "pose": 0 }
+}

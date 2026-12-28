@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><script>
+/* 顺着头发走过去的那道光走哪儿、什么时候到哪儿。bash dev/主题/光路.sh → 插件/启动器/画/hair.png
+   摆法和 strip.jpg 一样：一个画布单位 2.4 像素，最左是 -10，最上是 106.88。红 = 光什么时候到（0–255），绿 = 线有多实，蓝 = 0 */
+const U=2.4,LEFT=-10,TOP=106.88,H=1536,W=1536,load=async s=>{const i=new Image();i.src=s;await i.decode();return i},mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const smooth=(a,b,v)=>{const k=Math.max(0,Math.min(1,(v-a)/(b-a)));return k*k*(3-2*k)}
+const lab=(r,g,b)=>{const f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},R=f(r),G=f(g),B=f(b),t=v=>v>.008856?Math.cbrt(v):7.787*v+16/116,X=t((.4124*R+.3576*G+.1805*B)/.95047),Y=t(.2126*R+.7152*G+.0722*B),Z=t((.0193*R+.1192*G+.9505*B)/1.08883);return [116*Y-16,500*(X-Y),200*(Y-Z)]}
+/** 一条折线磨圆，每 .4 个单位取一点：[x, y, 走到全长的几分之几] */
+function along(p){const q=[p[0]];if(p.length<3)q.push(...p.slice(1));else{let a=p[0];for(let i=1;i<p.length-1;i++){const c=p[i],e=i===p.length-2?p[i+1]:[(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2],n=Math.max(2,Math.ceil((Math.hypot(c[0]-a[0],c[1]-a[1])+Math.hypot(e[0]-c[0],e[1]-c[1]))/1.5));for(let k=1;k<=n;k++){const t=k/n,m=1-t;q.push([m*m*a[0]+2*m*t*c[0]+t*t*e[0],m*m*a[1]+2*m*t*c[1]+t*t*e[1]])}a=e}}
+  const s=[0];for(let i=1;i<q.length;i++)s.push(s[i-1]+Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));const all=s[s.length-1],o=[];let i=1;for(let d=0;d<=all;d+=.4){while(i<q.length-1&&s[i]<d)i++;const k=(d-s[i-1])/((s[i]-s[i-1])||1);o.push([q[i-1][0]+(q[i][0]-q[i-1][0])*k,q[i-1][1]+(q[i][1]-q[i-1][1])*k,d/(all||1)])}o.long=all;return o}
+const main=(async()=>{const F=await (await fetch('/dev/%E4%B8%BB%E9%A2%98/face.json?'+Date.now())).json(),P=await load('/dev/%E4%B8%BB%E9%A2%98/paint.webp'),pc=mk(648,864),pg=pc.getContext('2d',{willReadFrequently:true});pg.imageSmoothingQuality='high';pg.drawImage(P,0,0,648,864);const D=pg.getImageData(0,0,648,864).data
+  const hair=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>647||y>863)return -1;const i=(y*648+x)*4,[L,a,b]=lab(D[i],D[i+1],D[i+2]);return a>16&&a>.5*b&&L<78&&!(L>44&&a<27&&b<29)?1:0}
+  const lines=F.lines.map((l,i)=>{const p=along(l.p);let n=0,s=0;for(let k=3;k<p.length-3;k+=4){const dx=p[k+3][0]-p[k-3][0],dy=p[k+3][1]-p[k-3][1],m=Math.hypot(dx,dy)||1;const v=[4,-4,6,-6].map(d=>hair(p[k][0]-dy/m*d,p[k][1]+dx/m*d)).filter(v=>v>=0);if(!v.length)continue;n++;s+=Math.max(v[0]||0,v[2]||0)*.5+Math.max(v[1]||0,v[3]||0)*.5}return {i,p,lash:l.lash,o:l.o,w:l.w,score:n?s/n:0}})
+  return {F,P,lines,hair}})()
+/* 头发上的线，照着图一根根挑的（window.debug 会把编号画出来）：眉眼、口鼻、下巴、耳朵、耳环、蝴蝶结、流苏、衣领都不要。
+   半边脸重描以后编号会变，条数对不上就会停下来，要重挑 */
+const HAIR='2 14 17 26 47 57 85 93 94 99 102 107 111 119 180 194 217 228 229 269 289 292 293 294 295 296 297 '+                       // 刘海和脸边那几缕
+ '13 16 20 44 45 73 80 86 91 96 100 110 112 118 128 129 135 139 152 156 165 184 193 207 212 243 247 250 255 265 268 272 281 '+      // 编发
+ '163 168 178 198 232 235 266 267 270 285 291 '+                                                                                   // 耳朵前面那一缕
+ '1 3 5 23 24 25 28 31 33 36 38 39 40 42 43 48 51 55 58 63 66 68 69 70 71 75 82 83 89 90 98 103 115 125 132 177 199 204 206 211 226 233 241 244 249 258 274'      // 披在后面的
+/** 眼角上面那一缕折回来的，旁边不陪细线，不然会交叉成网 */
+const SOLO=[57,111,119,194]
+/** 光什么时候到这儿。从头顶分缝那儿一圈圈往下、往外推，所以挨着的头发差不多同时亮，每一根又都是从发根走到发梢 */
+const when=(u,v)=>(Math.hypot((u-215)*.775,v+140)-285)/(915-285)
+/** 线要多粗、多实：两头收细；再照着画上的明暗，往右、往边上淡下去，和 scene.ts 里 #r、#p 那两层一样 */
+const FADE=[[0,0],[.34,.06],[.74,.5],[1,.88]],fade=(u,v)=>{const d=Math.min(1,Math.hypot(u-205,v-392)/660);let i=1;while(i<3&&FADE[i][0]<d)i++;const [a,p]=FADE[i-1],[b,q]=FADE[i];return (1-(p+(q-p)*(d-a)/(b-a)))*(1-Math.max(0,Math.min(1,(u-400)/268)))}
+window.go=async()=>{const {F,lines,hair}=await main;if(F.lines.length!==298)throw new Error('线的条数变了（'+F.lines.length+'），HAIR 要重挑')
+  const far=new Float32Array(W*H).fill(99),time=new Float32Array(W*H),firm=new Float32Array(W*H),R=13,OUT=R+3;let long=0,seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647
+  /* 哪儿是头发：照画的颜色认，磨掉小碎点；花、眼睛、耳朵那儿不算 */
+  const EAR=[[410,362],[434,348],[450,392],[447,430],[438,472],[402,520],[358,570],[330,592],[322,566],[352,518],[372,470],[386,436],[394,412]],inEar=(u,v)=>{let c=false;for(let i=0,j=EAR.length-1;i<EAR.length;j=i++){const [a,b]=EAR[i],[p,q]=EAR[j];if(b>v!==q>v&&u<(p-a)*(v-b)/(q-b)+a)c=!c}return c}
+  const M=new Float32Array(648*864);for(let y=1;y<863;y++)for(let x=1;x<647;x++){let s=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)s+=hair(x+a,y+b);M[y*648+x]=s/9}
+  const inside=(u,v)=>u<0||v<0||u>646||v>862||Math.hypot(u-503,v-250)<66||((u-205)/128)**2+((v-392)/78)**2<1||inEar(u,v)?0:M[Math.round(v)*648+Math.round(u)]
+  /** 画一根：r 半边粗、k 多亮、late 比旁边晚多少 */
+  const strand=(p,r0,r1,k0,k1,late)=>{const cut=Math.min(.34,26/p.long);for(const [u,v,s] of p){if(Math.hypot(u-503,v-250)<63||v<TOP-6||v>TOP+H/U+6)continue
+      const x=(u-LEFT)*U,y=(v-TOP)*U,end=smooth(0,cut,s)*smooth(1,1-cut,s),r=r0+(r1-r0)*end,k=k0+(k1-k0)*end,t=Math.max(0,Math.min(1,when(u,v)+late)),X=Math.round(x),Y=Math.round(y)
+      for(let b=Math.max(0,Y-OUT);b<=Math.min(H-1,Y+OUT);b++)for(let a=Math.max(0,X-OUT);a<=Math.min(W-1,X+OUT);a++){const d=Math.hypot(a+.5-x,b+.5-y);if(d>OUT)continue;const j=b*W+a;if(d<far[j]){far[j]=d;time[j]=t}
+        if(d<=R){const c=Math.max(Math.min(1,Math.max(0,r+.5-d)),.34*Math.exp(-d*d/36))*k;if(c>firm[j])firm[j]=c}}}}
+  for(const i of HAIR.trim().split(/\s+/).map(Number)){const l=lines[i],w=Math.max(.8,Math.min(1.3,Math.min(3.2,l.w)/2.2)),late=(rnd()-.5)*.022;if(l.p.long<6)continue;long+=l.p.long;const p=i===226?Object.assign(l.p.filter(q=>q[1]>548),{long:l.p.long}):l.p
+    strand(p,.8*w,2.3*w,.3,1,late)
+    /* 长的那些旁边再陪几根细的，顺着同一个方向，长短错开，只落在头发上 */
+    if(l.p.long>55&&!SOLO.includes(i))for(const side of l.p.long>130?[-15,-10,-5.5,5.5,10,15]:[-9,-5,5,9]){const off=side*(.85+.3*rnd()),a=Math.floor(p.length*rnd()*.4),b=Math.ceil(p.length*(.62+.38*rnd())),n=b-a,q=[];if(n<60)continue
+      for(let k=a;k<b;k++){const c=p[k],d=p[Math.min(p.length-1,k+6)],e=p[Math.max(0,k-6)],m=Math.hypot(d[0]-e[0],d[1]-e[1])||1;q.push([c[0]-(d[1]-e[1])/m*off,c[1]+(d[0]-e[0])/m*off,(k-a)/n])}
+      /* 一段段连着落在头发上的才画，断断续续的碎点不要 */
+      const m=q.map(c=>inside(c[0],c[1])),ok=m.map((_,k)=>{let s=0,z=0;for(let e=Math.max(0,k-6);e<=Math.min(n-1,k+6);e++){s+=m[e];z++}return s/z>.8}),r1=1.3+.6*rnd(),k1=.45+.3*rnd(),l1=late+(rnd()-.5)*.02;for(let k=0;k<n;k++)if(ok[k]){let e=k;while(e<n&&ok[e])e++;if(e-k>45){const s=q.slice(k,e).map((c,z)=>[c[0],c[1],z/(e-k)]);s.long=(e-k)*.4;strand(s,.5,r1,.06,k1,l1)}k=e}}}
+  const c=mk(W,H),g=c.getContext('2d'),D=g.createImageData(W,H);let n=0,m=0;for(let j=0;j<W*H;j++){const q=j*4;D.data[q+3]=255;if(far[j]>98)continue;const u=(j%W+.5)/U+LEFT,v=((j/W|0)+.5)/U+TOP,f=Math.round(255*firm[j]*fade(u,v));D.data[q]=1+Math.round(254*time[j]);D.data[q+1]=f<3?0:f;if(f>=3)n++;if(f>=90)m++}
+  g.putImageData(D,0,0);await fetch('/save?name=_hair.png',{method:'POST',body:c.toDataURL('image/png')});return {size:W+'x'+H,long:Math.round(long),lit:n,core:m}}
+window.debug=async(x0,y0,w,h,k)=>{const {P,lines}=await main,c=mk(w*k,h*k),g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.globalAlpha=.55;g.drawImage(P,x0*2,y0*2,w*2,h*2,0,0,w*k,h*k);g.globalAlpha=1;g.font='13px Arial';for(const l of lines){g.strokeStyle=l.lash?'#f0f':l.score>.3?'#0f8':'#0af';g.lineWidth=1.6;g.beginPath();l.p.forEach((q,i)=>g[i?'lineTo':'moveTo']((q[0]-x0)*k,(q[1]-y0)*k));g.stroke();const m=l.p[l.p.length>>1];g.fillStyle='#ff0';g.fillText(l.i,(m[0]-x0)*k+3,(m[1]-y0)*k)}await fetch('/save?name=_light.jpg',{method:'POST',body:c.toDataURL('image/jpeg',.9)});return lines.map(l=>l.i+':'+l.score.toFixed(2)).join(' ')}
+</script>

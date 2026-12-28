@@ -1,0 +1,17 @@
+Animate as a hand-drawn 2D anime clip. The FIRST picture is the first frame, exactly. The SECOND picture is the last frame, exactly: the same girl sitting on the ground, the same place in the frame, the same size.
+
+What she does: she sits down on the ground, gracefully and slowly, like a young lady settling in a quiet garden to rest.
+0-1.5 s: she glances down beside her; the empty hand (on the right side of the picture) lets go of her wrist and rests lightly on the side of her skirt.
+1.5-5 s: she bends her knees and lowers herself straight down in one smooth controlled movement, back upright, until she sits on the ground with her legs folded under the skirt; the layered skirt spreads around her like an opened flower and settles; her long hair falls and pools beside her.
+5-7 s: the hand with the book brings it in front of her and lays it on her lap, the empty hand joins it, both hands rest lightly on it; she straightens her back and looks up at the viewer with a small soft closed-mouth smile, now exactly in the pose of the second picture.
+7-10 s: she sits quietly in exactly this pose, breathing softly.
+
+THE BOOK, very important: there is only ONE book in the whole clip. The hand on the LEFT side of the picture holds it by its spine in every single frame from the start until she lays it on her lap. It never goes to the other hand. The hand on the RIGHT side of the picture is always empty and never holds a book.
+HER FEET: she does not step to the side. Both boots stay on their spots, soles on the ground, while the knees bend; the skirt sinks over them and hides them. No boot slides away sideways, no crossing.
+Nothing floats in the air: no dust, no petals, no sparkles.
+
+Long hair, the layered skirt, ribbons, tassels and sleeves react to every movement with natural weight and a slight delay, stirred by a light breeze. Her whole body takes part: weight shift, hips, shoulders, neck and head all follow the motion; nothing moves alone.
+
+Keep strictly: the same drawing style, clean line art and colours, the same face, the same amber eyes, the same outfit and every ornament, the sunflower with the black bow and white tassels in her hair, the correct number of fingers. Her mouth stays closed, only a small soft smile. No extra objects.
+Camera completely locked: no zoom, no pan, no cut. Her whole body from head to boots stays inside the frame the whole time.
+The background is a perfectly flat, uniform pure blue (#1F5BFF) in every frame: no floor, no shadow, no gradient, no glow, no particles, no text. No sound needed.

@@ -1,0 +1,2 @@
+/* 找出头发缝里剩下的白块：发白、小、挨着透明处。SHOW 时涂成品红看一眼，回来的是每块的位置（在抠好的图上） */
+const find=async(name,most=6000)=>{const c=await canvasOf(D+'c2_'+name+'_cut.png');size(c.width,c.height);const d=dataOf(c),w=M(),out=M();for(let i=0;i<N;i++){out[i]=d[i*4+3]<30?1:0;const hi=Math.max(d[i*4],d[i*4+1],d[i*4+2]),lo=Math.min(d[i*4],d[i*4+1],d[i*4+2]);w[i]=!out[i]&&lo>=196&&hi-lo<34?1:0}const near=dist(out,8),list=[];for(const b of blobs(w)){if(b.n<14||b.n>most)continue;let t=0;for(const i of b.px)if(near[i]<4)t++;if(t<3)continue;list.push({n:b.n,box:b.box.map(Math.round),px:b.px,t})}return {c,d,list}};

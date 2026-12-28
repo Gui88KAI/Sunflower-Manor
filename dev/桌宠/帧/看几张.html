@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#2c3f7a;display:flex;flex-wrap:wrap}figure{margin:0;position:relative}img{display:block}figcaption{position:absolute;left:4px;top:2px;color:#fff;font:14px sans-serif}</style><body><script>
+const q=new URLSearchParams(location.search);const h=+(q.get('h')||400);for(const n of q.get('n').split(',')){const f=document.createElement('figure');f.innerHTML=`<img height="${h}" src="${n}"><figcaption>${n.split('/').pop()}</figcaption>`;document.body.append(f)}
+window.go=new Promise(r=>onload=()=>setTimeout(()=>r(1),200))
+</script>

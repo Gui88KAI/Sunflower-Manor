@@ -1,0 +1,2 @@
+// 把主机补好的视频拆回一张张画。frames(url, [第几帧…], 每秒几帧) → 画布
+const frames=async(url,list,fps)=>{const b=await (await fetch(url)).blob(),v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(b);await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('视频打不开 '+(v.error&&v.error.message)))});const out=[];for(const i of list){await new Promise(r=>{v.onseeked=r;v.currentTime=(i+.5)/fps});await new Promise(r=>setTimeout(r,60));const c=mk(v.videoWidth,v.videoHeight);c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0);out.push(c)}return out};

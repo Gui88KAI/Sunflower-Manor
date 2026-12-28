@@ -1,0 +1,5 @@
+Paint only the DISTANT part of a scene as its own wide 16:9 picture: sky, clouds and far landscape. No foreground building, no arch, no floor, no objects near to us.
+
+SKY. Follow the attached picture closely, it is the binding reference for the sky: the same colour gradient, the same places and sizes of the cloud banks at the far left and far right, the same low band of clouds along the horizon, the same light and mood. But paint it far more beautifully, with real volume in the clouds, soft inner shadows, sunlit rims in some places and feathery lost edges in others, and long thin veils of high cloud.
+
+GEOMETRY. The horizon is one perfectly straight, level line at 90% of the picture height. The middle of the sky, from 21% to 52% of the width and above 77% of the height, stays quiet and low in contrast, because lettering will stand there. The sky between 58% and 88% of the width stays open as well; a figure and the sun or moon will be added there later.

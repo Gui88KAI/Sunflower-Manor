@@ -1,0 +1,14 @@
+/* 程序要用的图：石堆、前面那块石头、剑、插在地上那把剑，装成 stones.png 和 stonemap.txt。一个单位 1.5 像素（大号的桌宠也够） */
+const Z=1.5,st=await stones(),q=STONE*Z,all=small(st,st.width*q,st.height*q),b=bounds(all,6),f0=front(st),fr=small(f0,f0.width*q,f0.height*q),fb=bounds(fr,6),s0=await sword(),h=LONG*Z,sw=small(s0,h*s0.width/s0.height,h);
+/* 插在地上那把：照「插地」那张单留下来的，剑柄比石头里那把长一点；下半截借石头里那把的剑尖接上，拔出来才是整把。脚在原图 (876,2180)，一个单位 2.0939 像素 */
+const p0=key(await pic(R+encodeURIComponent('原')+'/'+encodeURIComponent('单剑')+'.png'));tidy(p0,3000);const U=2*870/831,B=bounds(p0,128),cutY=B[1]+B[3]-6,X0=876,Y0=2180;
+const dd=p0.getContext('2d').getImageData(0,0,p0.width,p0.height).data,span=(d,w,y)=>{let l=w,r=0;for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){l=Math.min(l,x);r=Math.max(r,x)}return [l,r]};const e=span(dd,p0.width,cutY-10),mid=(e[0]+e[1])/2,wide=(e[1]-e[0])/U;
+const sd=s0.getContext('2d').getImageData(0,0,s0.width,s0.height).data,su=s0.height/LONG;/* 石头里那把：剑身在哪一行和切口一样宽，就从那儿接 */let from=0;for(let y=Math.round(s0.height*.93);y>s0.height*.55;y-=2){const r=span(sd,s0.width,y);if((r[1]-r[0])/su>=wide*.985){from=y;break}}
+const r0=span(sd,s0.width,from||Math.round(s0.height*.8)),kx=wide/((r0[1]-r0[0])/su),low=(s0.height-from)/su,top=B[1],up=(cutY-top)/U,full=up+low,FW=B[2]/U+8,c2=mk(FW*Z,full*Z),g2=c2.getContext('2d');g2.imageSmoothingQuality='high';
+const p1=small(p0,p0.width/U*Z,p0.height/U*Z);g2.save();g2.beginPath();g2.rect(0,0,c2.width,up*Z);g2.clip();g2.drawImage(p1,c2.width/2-mid/U*Z,-top/U*Z);g2.restore();const s1=small(s0,s0.width/su*Z*kx,h);g2.save();g2.beginPath();g2.rect(0,up*Z-1,c2.width,c2.height);g2.clip();g2.drawImage(s1,c2.width/2-(r0[0]+r0[1])/2/su*Z*kx,up*Z-from/su*Z);g2.restore();
+const pad=4,W=Math.max(b[2],fb[2]+sw.width+c2.width+pad*5)+pad*2,o=mk(W,b[3]+Math.max(fb[3],sw.height,c2.height)+pad*4),g=o.getContext('2d');const rows=[];const put=(n,c,x,y,w,hh,X,Y,ax,ay)=>{g.drawImage(c,x,y,w,hh,X,Y,w,hh);rows.push([n,X,Y,w,hh,ax.toFixed(2),ay.toFixed(2),Z].join(' '))};
+/* 定位点：石堆和前面那块都是「缝的那一列、底边那一行」，剑是正中间，插地那把是「剑身中线、地面那一行」 */
+put('pile',all,...b,pad,pad,SLOT[0]*q-b[0],FLOOR*q-b[1]);const y2=pad*3+b[3];put('front',fr,...fb,pad,y2,SLOT[0]*q-fb[0],FLOOR*q-fb[1]);put('sword',sw,0,0,sw.width,sw.height,pad*3+fb[2],y2,sw.width/2,sw.height/2);put('rooted',c2,0,0,c2.width,c2.height,pad*5+fb[2]+sw.width,y2,c2.width/2,(Y0-top)/U*Z);
+await save('_stones.png',o);await save('_stonemap.txt',new Blob([rows.join('\n')+'\n']));
+const v=mk(700,560),vg=v.getContext('2d');vg.fillStyle='#23202e';vg.fillRect(0,0,700,560);vg.drawImage(c2,60,20,c2.width*.5,c2.height*.5);vg.drawImage(sw,300,20,sw.width*.5,sw.height*.5);vg.drawImage(c2,0,up*Z-90,c2.width,190,440,100,c2.width,190);await save('_two.jpg',v,'image/jpeg',.92);
+return {o:[o.width,o.height],rows,剑离脚:((X0-mid)/U).toFixed(1),露出:up.toFixed(1),地面差:((cutY-Y0)/U).toFixed(1),全长:full.toFixed(1),剑身宽:wide.toFixed(1),接在:from,kx:kx.toFixed(3)}

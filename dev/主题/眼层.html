@@ -1,0 +1,103 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222"><script type="module">
+/* 眼睛分层图 → 插件/启动器/画/eye.png。用法见 眼层.sh。范围 u 100–330、v 330–480，一个单位 2.4 像素，一层 552×360。
+   第 0 层眼白底，1 瞳孔，2 亮光（只加），3–13 眼皮从全睁到全闭 */
+const W=552,H=360,N=11,q=new URLSearchParams(location.search);
+const text=await (await fetch('./scene.mjs?'+Date.now())).text();
+const S=await import(URL.createObjectURL(new Blob([text+'\nexport {DEFS,PAINT,GEMS,WHITE,IRIS,LASH,HALF,SHUT,LINES}'],{type:'text/javascript'})));
+const INK='<g fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><g stroke="#43160c" opacity=".82">'+S.LINES.map(d=>'<path d="'+d+'"/>').join('')+'</g></g>',thin=c=>'<g stroke-width=".8">'+c+'</g>',NIGHT='<path fill="url(#p)" d="M-400-200H900V1100H-400z"/>',CLIP='<path fill="#fff" d="'+/id="e"><path d="([^"]+)"/.exec(S.DEFS)[1]+'"/>';
+const inner=s=>{const a=s.indexOf('overflow="visible">')+19,b=s.indexOf('</svg></g>',a);return s.slice(a,b)};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/** 画一段矢量，回来的是 [红,绿,蓝,透明] 的小数，颜色没有预乘 */
+const draw=async(c,k)=>{const w=W*k,h=H*k,i=new Image();await new Promise((r,j)=>{i.onload=r;i.onerror=j;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 330 230 150" width="'+w+'" height="'+h+'"><defs>'+S.DEFS+'</defs>'+c+'</svg>')});const v=mk(w,h),g=v.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,w,h);const d=g.getImageData(0,0,w,h).data,o=new Float32Array(w*h*4);for(let n=0;n<o.length;n++)o[n]=d[n]/255;return o};
+const map=(n,f)=>{const o=new Float32Array(n*4);for(let i=0;i<n;i++){const v=f(i*4);o[i*4]=v[0];o[i*4+1]=v[1];o[i*4+2]=v[2];o[i*4+3]=v[3]}return o};
+const over=(a,b)=>map(a.length/4,i=>{const p=a[i+3],t=b[i+3]*(1-p),s=p+t;return s<=0?[0,0,0,0]:[(a[i]*p+b[i]*t)/s,(a[i+1]*p+b[i+1]*t)/s,(a[i+2]*p+b[i+2]*t)/s,s]});
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,smooth=(a,b,v)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k)};      // a 比 b 大就是反过来
+const put=(o,w,h)=>{const c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true}),d=g.createImageData(w,h);for(let i=0;i<o.length;i++)d.data[i]=Math.round(clamp(o[i])*255);g.putImageData(d,0,0);return c};
+const save=async(c,n)=>{const b=await new Promise(r=>c.toBlob(r,n.endsWith('jpg')?'image/jpeg':'image/png',.93)),u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});await fetch('/save?name='+n,{method:'POST',body:u});return b.size};
+
+/** 所有原画上的层，k 是放大几倍。暗下去的那层（NIGHT）给每一层都盖上 */
+async function layers(k){
+  const n=W*H*k*k,[night,skin,white,iris,glow,lash,ink,hole,shutOnly,open,half,shut]=await Promise.all([NIGHT,S.PAINT+thin(S.GEMS),S.PAINT+thin(S.GEMS+S.WHITE),thin(S.IRIS),'<ellipse cx="205" cy="418" rx="42" ry="26" fill="url(#i)"/>',thin(S.LASH),INK,CLIP,thin(S.SHUT),...[0,1,2].map(lid=>inner(S.still(undefined,{...S.REST,lid})))].map(c=>draw(c,k)));
+  const dim=a=>map(n,i=>{const p=night[i+3];return [a[i]*(1-p)+night[i]*p,a[i+1]*(1-p)+night[i+1]*p,a[i+2]*(1-p)+night[i+2]*p,a[i+3]]});
+  return {k,n,w:W*k,h:H*k,night,skin:dim(skin),white:dim(white),iris:dim(iris),glow,lash:dim(lash),ink:dim(ink),shutOnly:dim(shutOnly),hole,open,half,shut};      // open/half/shut 里已经有 NIGHT
+}
+/** 眼皮：在开口里只留睫毛和线，开口外面就是原画 */
+const lidOf=(L,art,hole,cover)=>map(L.n,i=>{const e=hole[i>>2],c=cover?cover[i+3]*e:0,s=1-e+c;return s<=0?[0,0,0,0]:[(art[i]*(1-e)+(cover?cover[i]*c:0))/s,(art[i+1]*(1-e)+(cover?cover[i+1]*c:0))/s,(art[i+2]*(1-e)+(cover?cover[i+2]*c:0))/s,s]});
+/** 折线，横坐标到纵坐标 */
+const line=P=>u=>{if(u<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(u<=P[i][0]){const a=P[i-1],b=P[i],t=(u-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t}return P[P.length-1][1]};
+const U=(x,k)=>100+(x+.5)/(2.4*k),V=(y,k)=>330+(y+.5)/(2.4*k);
+/* 全睁时上睫毛那道黑边的中间：往上都算眼皮，黑边里的小缝不露出瞳孔；半睁时上睫毛的下沿 */
+const OPENEDGE=line([[140,300],[146,376],[160,365],[175,359.5],[205,355.5],[235,358],[258,363],[280,372.5],[304,389],[310,392]]);
+const HALFEDGE=line([[120,414],[128,409],[136,403],[144,396],[152,391.5],[160,389.5],[175,388.5],[205,388],[235,388.5],[255,389.5],[270,391],[282,394],[292,398],[300,404],[308,412]]);
+/* 闭上时那道睫毛的中间。送去补的时候，睫毛下面到下眼皮还留着绿，下眼皮的边才不会糊 */
+const SHUTEDGE=line([[118,417],[125,417.5],[146,415.5],[167,419.5],[190,424],[205,428],[215,429.5],[228,429],[240,425],[267,417],[275,413],[292,408],[308,404]]);
+const keys=L=>{
+  const cover=over(L.ink,L.lash),cover2=over(L.ink,map(L.n,i=>{const a=L.shutOnly,d=(a[i]*3+a[i+1]*6+a[i+2])/10;return [a[i],a[i+1],a[i+2],a[i+3]*(1-smooth(.26,.38,d))]})),      // 只留黑的，浅的那几块影子会糊
+   h0=new Float32Array(L.n),h1=new Float32Array(L.n),h2=new Float32Array(L.n);
+  for(let i=0;i<L.n;i++){const x=i%L.w,y=i/L.w|0,e=L.hole[i*4+3];h0[i]=e*smooth(-.5,.5,(V(y,L.k)-OPENEDGE(U(x,L.k)))*1.2);h1[i]=e*smooth(-.5,.5,(V(y,L.k)-HALFEDGE(U(x,L.k)))*1.2);h2[i]=e*smooth(-.5,.5,(V(y,L.k)-SHUTEDGE(U(x,L.k)))*1.2)}
+  return {h0,h1,h2,lid:[lidOf(L,L.open,h0,cover),lidOf(L,L.half,h1),lidOf(L,L.shut,h2,cover2)]};
+};
+const onGreen=(L,a)=>map(L.n,i=>{const p=a[i+3];return [a[i]*p,a[i+1]*p+(1-p),a[i+2]*p,1]});
+/** 不压缩的小视频，每张一格 */
+async function avi(pics,w,h,name){const row=w*3+3&~3,size=row*h,n=pics.length,FPS=4,buf=new Uint8Array(size*n+24*n+4096),v=new DataView(buf.buffer);let p=0;const s=t=>{for(const c of t)buf[p++]=c.charCodeAt(0)},I=a=>{v.setUint32(p,a,true);p+=4},J=a=>{v.setUint16(p,a,true);p+=2},hold=()=>{const a=p;p+=4;return a},end=a=>v.setUint32(a,p-a-4,true);
+  s('RIFF');const riff=hold();s('AVI ');s('LIST');const hd=hold();s('hdrl');s('avih');I(56);I(1e6/FPS);I(size*FPS);I(0);I(16);I(n);I(0);I(1);I(size);I(w);I(h);I(0);I(0);I(0);I(0);
+  s('LIST');const st=hold();s('strl');s('strh');I(56);s('vids');s('DIB ');I(0);J(0);J(0);I(0);I(1);I(FPS);I(0);I(n);I(size);I(0xffffffff);I(0);J(0);J(0);J(w);J(h);s('strf');I(40);I(40);I(w);I(h);J(1);J(24);I(0);I(size);I(0);I(0);I(0);I(0);end(st);end(hd);
+  s('LIST');const mv=hold(),base=p;s('movi');const at=[];for(const o of pics){at.push(p-base);s('00db');I(size);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((h-1-y)*w+x)*4,t=p+y*row+x*3;buf[t]=Math.round(clamp(o[i+2])*255);buf[t+1]=Math.round(clamp(o[i+1])*255);buf[t+2]=Math.round(clamp(o[i])*255)}p+=size}end(mv);s('idx1');I(16*n);for(const a of at){s('00db');I(16);I(a);I(size)}end(riff);
+  const u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(new Blob([buf.slice(0,p)]))});await fetch('/save?name='+name,{method:'POST',body:u});return p}
+const frames=async(url,list,fps)=>{const b=await (await fetch(url+'?'+Date.now())).blob(),v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(b);await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('视频打不开 '+(v.error&&v.error.message)))});const out=[];for(const i of list){await new Promise(r=>{v.onseeked=r;v.currentTime=(i+.5)/fps});await new Promise(r=>setTimeout(r,60));const c=mk(v.videoWidth,v.videoHeight);c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0);out.push(c)}return out};
+window.ready={frames,W,H,N,S,draw,map,over,put,save,layers,keys,onGreen,avi,mk,clamp,smooth,lidOf,line,U,V};
+/* 补出来的六十张里挑十一张，让上眼皮每一步走得一样远：半睁那张在路上的三分之一处 */
+const PICK=[0,6,12,18,22,25,28,31,34,37,40];
+window.go=(async()=>{
+  if(q.get('step')==='send'){const L=await layers(2),K=keys(L);await avi(K.lid.map(a=>onGreen(L,a)),L.w,L.h,'eye_in.avi');const c=mk(1104,2160),g=c.getContext('2d');K.lid.forEach((a,i)=>g.drawImage(put(onGreen(L,a),L.w,L.h),0,i*720));await save(c,'eye_keys.jpg');return 'sent'}
+  if(q.get('step')==='raw'){const F=await frames(q.get('v'),PICK,80),c=mk(1656,1440),g=c.getContext('2d');F.forEach((f,i)=>{g.drawImage(f,i%3*552,(i/3|0)*360,552,360);g.fillStyle='#fff';g.font='18px Arial';g.fillText(i,i%3*552+6,(i/3|0)*360+20)});await save(c,'eye_raw.jpg');return [F[0].width,F[0].height]}
+  if(q.get('step')==='bake'){
+    const L=await layers(2),K=keys(L),F=await frames(q.get('v'),PICK,80),{n,w,h}=L,px=F.map(f=>{const d=f.getContext('2d').getImageData(0,0,w,h).data,o=new Float32Array(n*4);for(let i=0;i<o.length;i++)o[i]=d[i]/255;return o});
+    /* 录像里的颜色和送去的差一点，拿没变的地方对回来：三个通道各用 [红,绿,蓝,1] 去拟合 */
+    const M=[];{const A=Array.from({length:4},()=>[0,0,0,0]),B=[[0,0,0,0],[0,0,0,0],[0,0,0,0]],want=onGreen(L,K.lid[0]);for(let i=0;i<n*4;i+=20){if(want[i+1]>want[i]+.02||px[0][i+1]>px[0][i]+.02)continue;const v=[px[0][i],px[0][i+1],px[0][i+2],1];for(let y=0;y<4;y++){for(let x=0;x<4;x++)A[y][x]+=v[y]*v[x];for(let c=0;c<3;c++)B[c][y]+=v[y]*want[i+c]}}
+      const solve=(m,r)=>{m=m.map((t,i)=>[...t,r[i]]);for(let i=0;i<4;i++){let p=i;for(let j=i+1;j<4;j++)if(Math.abs(m[j][i])>Math.abs(m[p][i]))p=j;[m[i],m[p]]=[m[p],m[i]];for(let j=0;j<4;j++)if(j!==i){const f=m[j][i]/m[i][i];for(let c=i;c<5;c++)m[j][c]-=f*m[i][c]}}return m.map((t,i)=>t[4]/t[i])};for(let c=0;c<3;c++)M.push(solve(A,B[c]))}
+    const green=Math.max(...Array.from({length:200},(_,i)=>px[0][((h*.55|0)*w+(w*.3|0)+i)*4+1]));
+    /* 开口的下边：睁着时是下眼皮，快闭上时往上收到睫毛底下 */
+    const low=new Float32Array(w);for(let x=0;x<w;x++){let y=h-1;while(y>0&&L.hole[(y*w+x)*4+3]<.5)y--;low[x]=V(y,2)}
+    /* 每一格都一样的地方直接用原画，不留压缩的痕迹；最外一圈也是原画 */
+    const same=mk(w,h),sg=same.getContext('2d',{willReadFrequently:true}),D=sg.createImageData(w,h);{const G=K.lid.map(a=>onGreen(L,a));for(let i=0;i<n*4;i+=4){let d=0;for(const a of [1,2])for(let c=0;c<3;c++)d=Math.max(d,Math.abs(G[a][i+c]-G[0][i+c]));for(const f of px)for(let c=0;c<3;c++)d=Math.max(d,Math.abs(f[i+c]-px[0][i+c])-.03);D.data[i+3]=d>.05||L.hole[i+3]>.02?255:0}sg.putImageData(D,0,0)}
+    const soft=mk(w,h),fg=soft.getContext('2d',{willReadFrequently:true});fg.filter='blur(5px)';for(let i=0;i<5;i++)fg.drawImage(same,0,0);const moved=fg.getImageData(0,0,w,h).data;
+    const rim=(x,y)=>smooth(6.6,16,Math.min(x+.5,y+.5,W-x-.5,H-y-.5));
+    const lids=[];
+    for(let f=0;f<N;f++){
+      let lid;const p=f/(N-1);
+      if(f===0)lid=K.lid[0];else if(f===N-1)lid=L.shut;else{
+        const P=px[f],a=new Float32Array(n),pure=new Float32Array(n),col=new Float32Array(n*3);
+        /* 先算每一点有多绿，抹匀一点点再定边，边才不毛 */
+        const rough=mk(w,h),ug=rough.getContext('2d',{willReadFrequently:true}),J=ug.createImageData(w,h);for(let i=0;i<n;i++){const r=P[i*4],g=P[i*4+1],b=P[i*4+2],v=clamp((1-(g-Math.max(r,b))/green)/1.06);pure[i]=v;J.data[i*4]=J.data[i*4+1]=J.data[i*4+2]=v*255;J.data[i*4+3]=255}ug.putImageData(J,0,0);const even=mk(w,h),eg=even.getContext('2d',{willReadFrequently:true});eg.filter='blur(1.6px)';eg.drawImage(rough,0,0);const Y=eg.getImageData(0,0,w,h).data;
+        for(let i=0;i<n;i++){const r=P[i*4],g=P[i*4+1],b=P[i*4+2];const u=U(i%w,2),top=p<1/3?OPENEDGE(u)+(HALFEDGE(u)-4-OPENEDGE(u))*p*3:HALFEDGE(u)-4+(SHUTEDGE(u)-HALFEDGE(u)+4)*(p-1/3)*1.5;a[i]=Math.max(smooth(.42,.78,Y[i*4]/255),1-L.hole[i*4+3],smooth(.5,-.5,V(i/w|0,2)-top));for(let c=0;c<3;c++)col[i*3+c]=clamp(M[c][0]*r+M[c][1]*g+M[c][2]*b+M[c][3]);col[i*3+1]=Math.min(col[i*3+1],col[i*3]*.83+.012)}      // 淡淡的残影不要；皮肤、头发、睫毛都偏红，绿多出来的就是沾上的
+        /* 半透明的边上，颜色用旁边实心处的，绿边就没了 */
+        const solid=mk(w,h),qg=solid.getContext('2d',{willReadFrequently:true}),Q=qg.createImageData(w,h);for(let i=0;i<n;i++){for(let c=0;c<3;c++)Q.data[i*4+c]=col[i*3+c]*255;Q.data[i*4+3]=pure[i]>.985&&P[i*4+1]<P[i*4]*.9?255:0}qg.putImageData(Q,0,0);const near=mk(w,h),ng=near.getContext('2d',{willReadFrequently:true});for(const b of [1.5,4,12]){ng.globalCompositeOperation='destination-over';ng.filter='blur('+b+'px)';for(let k=0;k<4;k++)ng.drawImage(solid,0,0)}const E=ng.getImageData(0,0,w,h).data;
+        const rise=smooth(.42,.92,p);
+        lid=map(n,j=>{const i=j>>2,x=i%w,y=i/w|0,u=U(x,2),v=V(y,2),clean=P[j+1]<P[j]*.9+.004?1:0;let A=a[i],k=smooth(.93,.99,pure[i])*clean,c=[0,1,2].map(q=>E[j+q]/255*(1-k)+col[i*3+q]*k);
+          const lo=low[x]+(Math.min(low[x],SHUTEDGE(u)+8)-low[x])*rise,under=smooth(-.6,.6,v-lo),t=A+(1-A)*under;if(t>0)c=c.map((q,z)=>(q*A+L.skin[j+z]*(1-A)*under)/t);
+          return c.concat(t)})}
+      lids.push(lid)}
+    /* 缩回一倍：颜色先乘透明再平均 */
+    const half=a=>map(W*H,j=>{const i=j>>2,x=i%W*2,y=(i/W|0)*2;let s=0,c=[0,0,0];for(const [dx,dy] of [[0,0],[1,0],[0,1],[1,1]]){const t=((y+dy)*w+x+dx)*4;s+=a[t+3];for(let z=0;z<3;z++)c[z]+=a[t+z]*a[t+3]}return s<=0?[0,0,0,0]:c.map(z=>z/s).concat(s/4)});
+    const O=await layers(1),KO=keys(O),moved1=(()=>{const c=mk(W,H),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(soft,0,0,W,H);return g.getImageData(0,0,W,H).data})(),
+      Z=lids.map((a,f)=>{if(f===0)return KO.lid[0];const b=half(a),o=KO.lid[0];return map(W*H,j=>{const i=j>>2,m=Math.min(1,moved1[j+3]/60)*rim(i%W,i/W|0),s=o[j+3]*(1-m)+b[j+3]*m;return s<=0?[0,0,0,0]:[0,1,2].map(z=>(o[j+z]*o[j+3]*(1-m)+b[j+z]*b[j+3]*m)/s).concat(s)})});
+    /* 瞳孔：色块之间的小缝用原画的颜色填上，挪开也不漏底 */
+    const inIris=(u,v)=>((u-205)/49)**2+((v-397)/47)**2,iris=map(O.n,j=>{const i=j>>2,u=U(i%W,1),v=V(i/W|0,1),a=O.iris[j+3],e=inIris(u,v),fill=1-smooth(.86,.97,e),s=a+(1-a)*fill;if(s<=0)return [0,0,0,0];return [0,1,2].map(z=>(O.iris[j+z]*a+O.white[j+z]*(1-a)*fill)/s).concat(s)});
+    const glow=map(O.n,j=>{const g=O.glow,i=O.iris,p=O.night[j+3];return [0,1,2].map(z=>Math.max(0,g[j+3]*(g[j+z]*(1-p)+O.night[j+z]*p-(i[j+z]*i[j+3]+O.white[j+z]*(1-i[j+3])))*1)).concat(1)});
+    const under=map(O.n,j=>[O.white[j],O.white[j+1],O.white[j+2],1]);
+    const all=[under,iris,glow,...Z],c=mk(W,H*all.length),g=c.getContext('2d');all.forEach((a,i)=>g.drawImage(put(a,W,H),0,i*H));const size=await save(c,'eye.png');
+    window.L1=O;window.sheet=c;return await check(c,O,size)}
+  if(q.get('step')==='check'){const i=new Image();await new Promise(r=>{i.onload=r;i.src='/%E6%8F%92%E4%BB%B6/%E5%90%AF%E5%8A%A8%E5%99%A8/%E7%94%BB/eye.png?'+Date.now()});const c=mk(i.width,i.height);c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0);return await check(c,await layers(1),0)}
+  return 'ok'})();
+/** 照小程序的叠法叠起来，和原画逐点比，再排成两张图看 */
+async function check(c,O,size){
+  const g=c.getContext('2d',{willReadFrequently:true}),at=i=>g.getImageData(0,i*H,W,H).data,U0=at(0),I=at(1),G=at(2),n=c.height/H-3,lids=Array.from({length:n},(_,i)=>at(3+i));
+  const stack=(lid,dx,dy,glow)=>{const o=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*4,sx=Math.round(x-dx*2.4),sy=Math.round(y-dy*2.4),k=sx>=0&&sy>=0&&sx<W&&sy<H?(sy*W+sx)*4:-1,a=k<0?0:I[k+3]/255,l=lid[j+3]/255;for(let z=0;z<3;z++)o[j+z]=(U0[j+z]*(1-a)+(k<0?0:I[k+z]*a+G[k+z]*glow))*(1-l)+lid[j+z]*l;o[j+3]=255}return o};
+  const o=stack(lids[0],0,0,.5);let sum=0,far=0,edge=0;for(let i=0;i<W*H;i++){let d=0;for(let z=0;z<3;z++)d=Math.max(d,Math.abs(o[i*4+z]-O.open[i*4+z]*255));sum+=d;if(d>12)far++;const x=i%W,y=i/W|0;if(Math.min(x,y,W-1-x,H-1-y)<6)for(const l of lids){let e=0;for(let z=0;z<3;z++)e=Math.max(e,Math.abs(l[i*4+z]*l[i*4+3]/255+0*(1-l[i*4+3]/255)-O.open[i*4+z]*255*(l[i*4+3]/255)));edge=Math.max(edge,e)}}
+  const show=async(list,name)=>{const v=mk(W*3,H*Math.ceil(list.length/3)),q=v.getContext('2d');list.forEach(([a,t],i)=>{const b=mk(W,H);b.getContext('2d').putImageData(new ImageData(a,W,H),0,0);q.drawImage(b,i%3*W,(i/3|0)*H);q.fillStyle='#fff';q.font='18px Arial';q.fillText(t,i%3*W+6,(i/3|0)*H+20)});await save(v,name)};
+  if(q.get('zoom')){const [f,x,y,w,h]=q.get('zoom').split(',').map(Number),b=mk(W,H),v=mk(w*4,h*4),z=v.getContext('2d');b.getContext('2d').putImageData(new ImageData(stack(lids[f],0,0,.5),W,H),0,0);z.imageSmoothingEnabled=false;z.drawImage(b,x,y,w,h,0,0,w*4,h*4);await save(v,'eye_zoom.jpg');return 1}
+  await show([...lids.map((l,i)=>[stack(l,0,0,.5),'lid '+i]),[Uint8ClampedArray.from(O.open,v=>v*255),'原画']],'eye_view.jpg');
+  await show([[9,4,0,.5],[-6,0,0,.5],[8,-5,0,.5],[9,4,2,1],[-6,0,4,.5],[0,0,0,1]].map(([x,y,l,w])=>[stack(lids[l],x,y,w),'look '+x+','+y+' lid '+l+' glow '+w]),'eye_look.jpg');
+  return {层:c.height/H,平均差:+(sum/W/H).toFixed(2),差过12:(far/W/H*100).toFixed(2)+'%',外圈最大差:+edge.toFixed(1),字节:size}}
+</script>

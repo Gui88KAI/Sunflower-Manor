@@ -1,0 +1,2 @@
+/* 从原片里取一格存成图：T 秒 */
+const v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(await (await fetch('/dev/%E5%BD%B1/%E5%8E%9F/%E6%8B%94%E5%89%911.mp4')).blob());await new Promise(r=>v.onloadeddata=r);await new Promise(r=>{v.onseeked=r;v.currentTime=T});await new Promise(r=>setTimeout(r,60));const c=mk(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0);await save('_frame.png',c);return [c.width,c.height]

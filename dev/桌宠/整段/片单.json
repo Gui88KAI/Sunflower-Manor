@@ -1,0 +1,15 @@
+[
+{"from": "宠_站", "k": 5, "clips": [{"name": "idle", "cut": [0, 9.96], "loop": [0, 9.96], "soft": 1, "step": 2}]},
+{"from": "宠_看书", "k": 5, "clips": [{"name": "read", "cut": [0, 7.55], "loop": [1.9, 7.55], "out": 1.5, "soft": 1, "step": 2}]},
+{"from": "宠_招手", "clips": [{"name": "wave", "cut": [0, 3.5], "start": 0.0833}]},
+{"from": "宠_挥手", "clips": [{"name": "call", "cut": [0, 3.9]}, {"name": "stretch", "cut": [4.85, 8.3], "soft": 1}]},
+{"from": "宠_走右", "k": 4, "clips": [{"name": "walkR", "cut": [1.4167, 2.75], "loop": [1.4167, 2.75], "speed": 334, "rate": 1.08, "via": [1.5833, 1.9167, 2.2708], "start": 1.9167}]},
+{"from": "宠_走左", "k": 4, "clips": [{"name": "walkL", "cut": [1.125, 2.3333], "loop": [1.125, 2.3333], "speed": 437, "rate": 0.92, "start": 1.7917, "via": [1.375, 1.7917, 2.0]}]},
+{"from": "宠_转左", "clips": [{"name": "turnL", "cut": [0.2917, 1.1667], "out": 0.875}]},
+{"from": "宠_回正", "clips": [{"name": "turnR", "cut": [0.1667, 1.0833], "back": 1, "out": 0.375, "start": 1.0}]},
+{"from": "宠_摸头", "k": 5, "clips": [{"name": "pat", "cut": [3.7917, 7.5833], "loop": [3.7917, 5.9583], "out": 6.5833, "start": 4.0417, "via": [4.0417, 4.9167, 5.5]}]},
+{"from": "宠_开心", "clips": [{"name": "hop", "cut": [5.1, 7.6]}]},
+{"from": "宠_睡", "k": 5, "clips": [{"name": "sleep", "cut": [0, 9.8333], "loop": [6.9167, 9.8333], "soft": 1, "step": 2, "plant": 1}]},
+{"from": "宠_拎起", "k": 5, "clips": [{"name": "held", "cut": [0, 5.7917], "loop": [3.125, 5.7917]}]},
+{"from": "宠_张望", "k": 5, "clips": [{"name": "lookL", "cut": [0, 3.5833], "loop": [1.5833, 2.5], "out": 2.8333, "start": 0.0833}]}
+]

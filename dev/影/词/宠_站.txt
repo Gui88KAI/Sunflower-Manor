@@ -1,0 +1,8 @@
+Animate this exact illustration as a hand-drawn 2D anime clip. The first frame is exactly this picture. The girl keeps exactly the same face, hairstyle, clothes, colours, proportions, size and clean outlines in every frame. The camera never moves: no zoom, no pan, no shake. The background stays one flat pure blue colour in every frame.
+She is a small chibi girl with a big head and a small body. She moves like a lively, cute, very well animated game mascot: the whole body moves together, head, shoulders, waist and knees, and the long hair, the sleeves and the skirt follow a moment later. Soft and springy, never stiff, never like a puppet.
+
+What she does:
+0-10 s: she simply stands and waits, and is alive. She breathes softly, her chest and shoulders rise and fall. Her weight shifts gently from one leg to the other and her hips sway a little. The long hair, the sleeves and the hem of the skirt sway as in a light breeze. She blinks at 1.5 s and at 6 s. Between 3 s and 5.5 s she tilts her head slowly to one side with a curious look and brings it back. In the last second she is back in exactly the pose of the first frame.
+
+Her boots stay on the same spot in the picture from the first frame to the last: no walking, no sliding, no crossing, no turning around.
+She is alone in the picture. She always has exactly two arms and two hands. The sunflower, the black bow in her hair and the earring always stay in place. Her mouth stays closed all the time. When her eyes are closed they are two thin curves bending downwards. Everything stays completely inside the picture. No sparkles, no hearts, no motion lines, no shadow on the ground, no text.

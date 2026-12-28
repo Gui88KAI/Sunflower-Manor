@@ -1,0 +1,15 @@
+Now paint the still life that stands in front of this cloister, very close to us, alone, as a cut-out in a square 1:1 picture, in exactly the same early sunrise light.
+
+SUBJECT. A low bench of pale carved limestone with a pierced late-Gothic front (trefoil arches, the family crest in the middle), standing on one flat worn slab at the water's edge, seen from a low eye level, slightly turned toward the right. It stretches from 22% to 92% of the width; its seat lies at 66% of the height.
+- On the bench lies an open illuminated manuscript: thick parchment with softly curled, well-used pages, a painted initial with a sunflower and a compass star, fine blurred lines of script that cannot be read, a faded blue ribbon.
+- Beside it stands a small wrought-iron and horn-pane lantern whose candle has just gone out, a last ember on the wick.
+- Next to it two more old leather-bound books with the crest worn into the spine, a sprig of rosemary, a few fallen rose petals. A soft midnight-blue woollen shawl with a gold woven hem is laid over the left end of the bench.
+- At the left edge a young climbing rose in blossom rises beside the bench up to 20% of the height.
+- The lowest edge of the slab is one straight, level waterline at 94% of the height.
+LIGHT. Soft lavender shade on the sides toward us, a delicate rim of rose gold from the low sun at the right behind. As it is close to us, it is painted a little darker and richer than the cloister.
+
+BACKGROUND OF THE CUT-OUT. Everything that does not belong to the described subject, including the whole inside of the great arch, every gap and everything below the waterline, is one perfectly flat, uniform pure magenta, RGB 255 0 255, with clean sharp edges: no gradient, no shadow, no reflection, no mist and no magenta tint on any stone, leaf or cloth. No sky, no landscape, no water.
+
+STYLE. A background painting for a feature-length Japanese animation film, painted with the patience of a northern European master of the late Middle Ages: soft, luminous modelling, NO black outlines and no ink lines, crisp carving only where light strikes, lost edges in the shade, delicate brushwork. The estate has been loved and cared for by the same noble, learned family for centuries: clean, bright and dignified. Its nobility lies in workmanship and materials, never in heaps of jewels. Never gloomy, never ruined, no cobwebs, no skulls, no weapons, no crosses, no religious figures. Materials: pale honey-grey limestone with fine late-Gothic tracery, worn antique gold (#C68957), dark oiled oak, wrought iron. All colours stay one step quieter than the figure who will be added later (copper-orange hair, cream dress). No Greek or Roman architecture: no round temples, no Corinthian columns, no triumphal arches.
+THE FAMILY CREST, wherever it appears, is a sunflower set into an eight-pointed compass star, in antique gold.
+No people, no text, no letters, no watermark.

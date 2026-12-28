@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#333"><script>
+/* 只要天、云和水：把画人、画字的那几步去掉，按海报的机位拍一张 */
+const go=(async()=>{let t=await(await fetch('/claude-startup/splash.js')).text();const n=t.split('fig.draw(s,').length-1;t=t.split('fig.draw(s,').join('(function(){})(s,');t=t.replace('function drawSheet(d) {','function drawSheet(d) { return null;');const e=document.createElement('script');e.textContent=t;document.body.appendChild(e);return n})();
+async function plate(tod,name){await go;const p=ClaudeStartup.play({time:tod,choose:false,stay:true,sound:false,seed:5}),c=p.controller;await c.loaded;await c.advance(22000);const k=document.querySelector('#claude-startup canvas'),o=document.createElement('canvas');o.width=k.width;o.height=k.height;o.getContext('2d').drawImage(k,0,0);await fetch('/save?name='+name,{method:'POST',body:o.toDataURL('image/jpeg',.94)});c.destroy();return name+' '+o.width+'x'+o.height}
+</script>

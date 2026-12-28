@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888"><script>
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+const save=async(c,n,k)=>{const b=await new Promise(r=>c.toBlob(r,n.endsWith('jpg')?'image/jpeg':'image/png',k)),u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});await fetch('/save?name='+n,{method:'POST',body:u});return n+' '+c.width+'x'+c.height+' '+b.size};
+/* 三视图里每个角度占哪一块（1792×1008） */
+const VIEW={front:[118,34,526,852],side:[700,34,470,852],back:[1212,34,490,852]};
+</script>
+<script>
+/** 放大一块，打上坐标格，描轮廓用。src 图，[x,y,w,h] 哪一块，k 放大几倍 */
+async function grid(src,box,k,name,polys){const i=await img(src),r=i.width/536,[x,y,w,h]=box,c=mk(w*k,h*k),g=c.getContext('2d');g.fillStyle='#8a8';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(i,x*r,y*r,w*r,h*r,0,0,w*k,h*k);
+  for(let u=Math.ceil(x/10)*10;u<x+w;u+=10){g.fillStyle=u%50?'rgba(0,120,255,.16)':'rgba(0,80,255,.55)';g.fillRect((u-x)*k,0,1,h*k);if(u%50===0||k>=5&&u%20===0){g.fillStyle='#00f';g.font='bold 13px Arial';g.fillText(u,(u-x)*k+2,12)}}
+  for(let v=Math.ceil(y/10)*10;v<y+h;v+=10){g.fillStyle=v%50?'rgba(0,120,255,.16)':'rgba(0,80,255,.55)';g.fillRect(0,(v-y)*k,w*k,1);if(v%50===0||k>=5&&v%20===0){g.fillStyle='#00f';g.font='bold 13px Arial';g.fillText(v,2,(v-y)*k-2)}}
+  for(const p of polys||[]){g.strokeStyle='#f0f';g.lineWidth=1.5;g.beginPath();p.forEach((a,n)=>g[n?'lineTo':'moveTo']((a[0]-x)*k,(a[1]-y)*k));g.closePath();g.stroke()}
+  return save(c,name,.9)}
+</script>
