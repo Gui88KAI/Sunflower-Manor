@@ -1,0 +1,10 @@
+{
+  "name": "sunflower-startup",
+  "version": "1.14.2",
+  "author": {
+    "name": "Gui88KAI",
+    "url": "https://github.com/Gui88KAI"
+  },
+  "repository": "https://github.com/Gui88KAI/Sunflower-Manor",
+  "description": "葵园 Sunflower Manor：开屏动画；从侧栏开始、会动的半边脸背景；输入框上方按主题选模型和思考强度，写着套餐额度用了多少，和应用自己的菜单同步。桌宠站在任务栏上，陪着 Claude 干活，换模型时跳过来拔石头里的剑。/pick 选模型，/face 调背景，/pet 叫桌宠，/startup 再放一遍开屏"
+}

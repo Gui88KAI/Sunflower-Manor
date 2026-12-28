@@ -1,0 +1,14 @@
+{
+  "name": "sunflower-manor",
+  "description": "葵园 Sunflower Manor：给 Claude 桌面端的开屏动画、主题、选模型和桌宠",
+  "owner": {
+    "name": "Gui88KAI"
+  },
+  "plugins": [
+    {
+      "name": "sunflower-startup",
+      "source": "./sunflower-startup",
+      "description": "葵园 Sunflower Manor：开屏动画、半边脸主题、石中剑选模型、桌宠（Windows）"
+    }
+  ]
+}

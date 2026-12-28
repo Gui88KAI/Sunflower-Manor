@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#333}</style><body>
+<script>
+const x=new XMLHttpRequest();x.open('GET',new URLSearchParams(location.search).get('src')||'/claude-startup/splash.js',false);x.send();let code=x.responseText
+;(0,eval)(code)
+{const y=new XMLHttpRequest();y.open('GET','/claude-startup/film.js',false);y.send();if(y.status===200)(0,eval)(y.responseText)}
+async function sheet(name,cells,cols){const w=cells[0].width,h=cells[0].height;const c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(cells.length/cols)*h;const g=c.getContext('2d');cells.forEach((k,i)=>g.drawImage(k,(i%cols)*w,Math.floor(i/cols)*h));await fetch('/save?name='+name,{method:'POST',body:c.toDataURL('image/jpeg',.93)});return name}
+function snap(cw,ch,crop){const r=document.getElementById('claude-startup');const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.imageSmoothingQuality='high';const b=crop||[0,0,1,1];r.querySelectorAll('canvas').forEach(k=>{if(k.style.display==='none')return;g.drawImage(k,b[0]*k.width,b[1]*k.height,(b[2]-b[0])*k.width,(b[3]-b[1])*k.height,0,0,cw,ch)});return c}
+const ev=(t,x,y)=>{const e=new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,button:0,pointerType:'mouse'});document.body.dispatchEvent(e)}
+// 按一下 Esc 直接跳到海报，等动作的画都备好
+async function ready(t,o){const p=ClaudeStartup.play(Object.assign({time:t||'day',choose:false,stay:true,sound:false,seed:5},o));const c=p.controller;await c.loaded;let s=await c.advance(120);window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));for(let i=0;i<200;i++){s=await c.advance(90);if(s.settled)break}for(let i=0;i<400;i++){s=await c.advance(20);if(s.full)break;await nap(30)}for(let i=0;i<34;i++)await c.advance(250);return c}
+const nap=ms=>new Promise(r=>setTimeout(r,ms))
+</script>

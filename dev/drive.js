@@ -1,0 +1,21 @@
+// node drive.js url WxH[@dpr] "js~~nap:ms~~key:Enter~~shot:name.jpg" 用无头 Edge 跑一段脚本；脚本太长就写进文件，传 @文件名；EDGE="--ignore-gpu-blocklist" 可以加启动参数（用虚拟机的显卡跑）
+const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path')
+const [,,url,size,js0]=process.argv;const js=js0[0]==='@'?fs.readFileSync(js0.slice(1),'utf8'):js0;const [,w,h,,d]=size.match(/(\d+)x(\d+)(@([\d.]+))?/)
+if(process.env.LOW)os.setPriority(0,os.constants.priority.PRIORITY_BELOW_NORMAL)      // 长活让着别人：LOW=1 时连浏览器一起降一档
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'splash-'));let port=0      // 端口让浏览器自己挑，写在 DevToolsActivePort 里：几个一起跑也不会撞
+const p=spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run','--no-default-browser-check','--mute-audio','--autoplay-policy=no-user-gesture-required',...(process.env.EDGE?process.env.EDGE.split(" ").filter(Boolean):[]),'--window-size='+w+','+h,'about:blank'],{stdio:'ignore'})
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{let t;for(let i=0;i<200&&!t;i++){await nap(250);try{port=port||+fs.readFileSync(path.join(dir,'DevToolsActivePort'),'utf8').split('\n')[0];t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page')}catch(e){}}
+ const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const wait={},errs=[]
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)wait[m.id](m);else if(m.method==='Runtime.exceptionThrown')errs.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);else if(m.method==='Runtime.consoleAPICalled'&&/error|warning/.test(m.params.type))errs.push(m.params.args.map(a=>a.value||a.description).join(' '))}
+ const S=(method,params={})=>new Promise(r=>{wait[++id]=r;ws.send(JSON.stringify({id,method,params}))})
+ await S('Runtime.enable');await S('Page.enable');await S('Emulation.setDeviceMetricsOverride',{width:+w,height:+h,deviceScaleFactor:+(d||1),mobile:+w<700})
+ await S('Page.navigate',{url});await nap(700);for(let i=0;i<60;i++){const r=await S('Runtime.evaluate',{expression:"location.href!=='about:blank'&&document.readyState==='complete'",returnByValue:true});if(r.result&&r.result.result.value)break;await nap(200)}
+ // 机器很忙的时候脚本偶尔没拿到，页面照样算“加载完”：查一遍，缺了就重来
+ for(let k=0;k<6;k++){const r=await S('Runtime.evaluate',{expression:"[...document.scripts].filter(s=>s.src).every(s=>{const e=performance.getEntriesByName(s.src).pop();return e&&e.responseStatus===200&&e.decodedBodySize>0})",returnByValue:true});if(r.result&&r.result.result.value!==false)break;await nap(800);await S('Page.reload');await nap(500);for(let i=0;i<100;i++){const q=await S('Runtime.evaluate',{expression:"document.readyState==='complete'",returnByValue:true});if(q.result&&q.result.result.value)break;await nap(200)}}
+ for(const part of js.split('~~')){if(/^key:/.test(part)){const k=part.slice(4);await S('Input.dispatchKeyEvent',{type:'keyDown',key:k,code:k,windowsVirtualKeyCode:{Enter:13,Escape:27,ArrowDown:40,ArrowUp:38}[k]});await S('Input.dispatchKeyEvent',{type:'keyUp',key:k,code:k});continue}
+  if(/^mouse:/.test(part)){const [,t,x,y]=part.split(':');await S('Input.dispatchMouseEvent',{type:{move:'mouseMoved',down:'mousePressed',up:'mouseReleased'}[t],x:+x,y:+y,button:t==='move'?'none':'left',buttons:t==='up'?0:1,clickCount:t==='move'?0:1});await nap(16);continue}
+  if(/^nap:/.test(part)){await nap(+part.slice(4));continue}
+  if(/^shot:/.test(part)){const r=await S('Page.captureScreenshot',/\.png$/.test(part)?{format:'png'}:{format:'jpeg',quality:90});fs.writeFileSync(path.join(__dirname,part.slice(5)),Buffer.from(r.result.data,'base64'));continue}
+  const r=await S('Runtime.evaluate',{expression:`(async()=>{${part}})()`,awaitPromise:true,returnByValue:true});console.log(JSON.stringify(r.result.exceptionDetails?r.result.exceptionDetails.exception.description:r.result.result.value))}
+ if(errs.length)console.log('errors:',JSON.stringify(errs));else console.log('no errors');await S('Browser.close').catch(()=>{})})().catch(e=>console.log('FAIL',e)).finally(async()=>{await nap(400);p.kill();await nap(600);try{fs.rmSync(dir,{recursive:true,force:true,maxRetries:12,retryDelay:250})}catch(e){}process.exit()})

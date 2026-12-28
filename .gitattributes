@@ -1,0 +1,12 @@
+# 全部原样存取，不换行尾：脚本要 LF，打包是按字对的
+* -text
+*.bin binary
+*.exe binary
+*.png -delta
+*.jpg -delta
+*.webp -delta
+*.mp4 -delta
+film.js -diff
+play.html -diff
+claude-startup/index.html -diff
+claude-startup/splash.js -diff

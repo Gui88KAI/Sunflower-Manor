@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#333}</style><body><p style="color:#fff">app behind</p>
+<script src="/claude-startup/splash.js"></script><script>
+async function sheet(name,cells,cols){const w=cells[0].width,h=cells[0].height;const c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(cells.length/cols)*h;const g=c.getContext('2d');cells.forEach((k,i)=>g.drawImage(k,(i%cols)*w,Math.floor(i/cols)*h));await fetch('/save?name='+name,{method:'POST',body:c.toDataURL('image/jpeg',.93)});return name}
+function snap(cw,ch,crop){const r=document.getElementById('claude-startup');const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#0a5';g.fillRect(0,0,cw,ch);if(!r)return c;const b=crop||[0,0,1,1];r.querySelectorAll('canvas').forEach(k=>{if(k.style.display==='none')return;g.drawImage(k,b[0]*k.width,b[1]*k.height,(b[2]-b[0])*k.width,(b[3]-b[1])*k.height,0,0,cw,ch)});return c}
+const real=HTMLCanvasElement.prototype.getContext
+function noGL(){HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:real.call(this,t,...a)}}
+async function scenes(name,tods,times,opts,cols,cw,ch,crop){const all=[];for(const t of tods){const p=ClaudeStartup.play(Object.assign({time:t,choose:false,stay:true,sound:false,seed:5},opts));const c=p.controller;await c.loaded;let k=0;for(const x of times){await c.advance(x-k);k=x;all.push(snap(cw,ch,crop))}c.destroy()}return sheet(name,all,cols)}
+</script>

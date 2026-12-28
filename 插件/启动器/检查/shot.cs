@@ -1,0 +1,14 @@
+// 截 Claude 的窗口，存两张：shot_自己.png 是它自己画的样子（没有我们贴的光），shot_屏幕.png 是屏幕上看到的。给 x,y,宽,高,放大 就再存一张放大的 shot_放大.png（左自己、右屏幕）
+// python 插件/启动器/检查/编.py shot [x,y,宽,高,放大]      左上角是网页的左上角
+using System;using System.Drawing;using System.Drawing.Drawing2D;using System.Drawing.Imaging;using System.IO;using System.Runtime.InteropServices;using System.Text;
+static class T{
+ [DllImport("user32.dll")]static extern bool PrintWindow(IntPtr h,IntPtr dc,uint how);[DllImport("user32.dll")]static extern IntPtr GetDC(IntPtr h);[DllImport("gdi32.dll")]static extern bool BitBlt(IntPtr a,int x,int y,int w,int h,IntPtr b,int sx,int sy,int op);
+ static string Row(Bitmap b,int y,params int[] xs){var s="";foreach(var x in xs){var c=b.GetPixel(x,y);s+=" "+c.R+","+c.G+","+c.B;}return s;}
+ [STAThread]static int Main(string[] a){Win.SetProcessDPIAware();var log=new StringBuilder();IntPtr app=IntPtr.Zero;long big=0;Win.EnumWindows((h,l)=>{Win.Box r;if(Win.IsWindowVisible(h)&&!Win.IsIconic(h)&&Win.PathOf(Win.Pid(h)).IndexOf("\\WindowsApps\\Claude_",StringComparison.OrdinalIgnoreCase)>=0&&Win.GetWindowRect(h,out r)){long s=(r.R-r.L)*(long)(r.B-r.T);if(s>big){big=s;app=h;}}return true;},IntPtr.Zero);
+  if(app==IntPtr.Zero){File.WriteAllText(Path.Combine(a[0],"shot.txt"),"没有开着的窗口");return 1;}
+  Win.Box o,b=new Win.Box();Win.GetWindowRect(app,out o);Win.EnumChildWindows(app,(c,l)=>{Win.Box r;if(Win.Class(c)=="Chrome_RenderWidgetHostHWND"&&Win.GetWindowRect(c,out r)&&(r.R-r.L)*(long)(r.B-r.T)>(b.R-b.L)*(long)(b.B-b.T))b=r;return true;},IntPtr.Zero);int w=b.R-b.L,t=b.B-b.T;
+  var whole=new Bitmap(o.R-o.L,o.B-o.T,PixelFormat.Format32bppRgb);using(var g=Graphics.FromImage(whole)){var dc=g.GetHdc();PrintWindow(app,dc,2);g.ReleaseHdc(dc);}var mine=whole.Clone(new Rectangle(b.L-o.L,b.T-o.T,w,t),PixelFormat.Format32bppRgb);
+  var seen=new Bitmap(w,t,PixelFormat.Format32bppRgb);using(var g=Graphics.FromImage(seen)){var dc=g.GetHdc();BitBlt(dc,0,0,w,t,GetDC(IntPtr.Zero),b.L,b.T,0x00CC0020);g.ReleaseHdc(dc);}mine.Save(Path.Combine(a[0],"shot_自己.png"),ImageFormat.Png);seen.Save(Path.Combine(a[0],"shot_屏幕.png"),ImageFormat.Png);log.AppendLine(w+"x"+t);
+  if(a.Length>1){var p=Array.ConvertAll(a[1].Split(','),int.Parse);int x=p[0],y=p[1],cw=p[2],ch=p[3],k=p[4];using(var z=new Bitmap(cw*k*2+12,ch*k)){using(var g=Graphics.FromImage(z)){g.InterpolationMode=InterpolationMode.NearestNeighbor;g.PixelOffsetMode=PixelOffsetMode.Half;g.Clear(Color.Lime);g.DrawImage(mine,new Rectangle(0,0,cw*k,ch*k),new Rectangle(x,y,cw,ch),GraphicsUnit.Pixel);g.DrawImage(seen,new Rectangle(cw*k+12,0,cw*k,ch*k),new Rectangle(x,y,cw,ch),GraphicsUnit.Pixel);}z.Save(Path.Combine(a[0],"shot_放大.png"),ImageFormat.Png);}
+   log.AppendLine("它自己画的，每行看 x="+(x+4)+"、侧栏线左右、x="+(x+cw-4));for(int j=y;j<y+ch;j++)log.AppendLine(j+":"+Row(mine,j,x+4,264,265,266,267,268,x+cw-4));}
+  File.WriteAllText(Path.Combine(a[0],"shot.txt"),log.ToString(),new UTF8Encoding(false));return 0;}}

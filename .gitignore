@@ -1,0 +1,9 @@
+# 做的过程里冒出来的东西
+dev/_*
+dev/_chk/
+dev/_hid/
+*.log
+__pycache__/
+.claude-plugin/types/
+/旧/
+/插件/启动器/旧/

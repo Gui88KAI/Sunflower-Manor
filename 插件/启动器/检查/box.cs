@@ -1,0 +1,6 @@
+// 找输入框：靠近底下、横着很长、一个颜色的一条细线，就是它的上边或下边。打印找到的每一条。python 插件/启动器/检查/编.py box 截图.png
+using System;using System.Drawing;using System.Drawing.Imaging;using System.IO;using System.Text;
+static class T{[STAThread]static int Main(string[] a){var log=new StringBuilder();try{using(var b=new Bitmap(a[1])){int w=b.Width,h=b.Height;byte[] px;using(var c=b.Clone(new Rectangle(0,0,w,h),PixelFormat.Format32bppRgb))px=Sheet.Bytes(c);
+  Func<int,int,int> at=(x,y)=>(y*w+x)*4;Func<int,int,int> far=(i,j)=>Math.Max(Math.Abs(px[i]-px[j]),Math.Max(Math.Abs(px[i+1]-px[j+1]),Math.Abs(px[i+2]-px[j+2])));
+  for(int y=h-420;y<h-8;y++){int best=0,bx=0,run=0,sx=270;for(int x=270;x<w-4;x++){bool line=far(at(x,y),at(x,y-2))>8&&far(at(x,y),at(x,y+2))>8&&(run==0||far(at(x,y),at(x-1,y))<=6);if(line){if(run==0)sx=x;run++;if(run>best){best=run;bx=sx;}}else run=0;}if(best>=420){int i=at(bx+best/2,y),u=at(bx+best/2,y-3),d=at(bx+best/2,y+3);log.AppendLine("y "+y+"  x "+bx+"–"+(bx+best)+" 长 "+best+"  色 "+px[i+2]+","+px[i+1]+","+px[i]+"  上 "+px[u+2]+","+px[u+1]+","+px[u]+"  下 "+px[d+2]+","+px[d+1]+","+px[d]);}}
+ }}catch(Exception x){log.AppendLine(x.ToString());}File.WriteAllText(Path.Combine(a[0],"box.txt"),log.ToString(),new UTF8Encoding(false));return 0;}}
