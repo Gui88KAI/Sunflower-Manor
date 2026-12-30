@@ -9,11 +9,11 @@
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Gui88KAI/Sunflower-Manor/materials/%E5%AE%A3%E5%8F%91/%E5%B0%81%E9%9D%A2.jpg">
       <source type="image/avif" srcset="https://raw.githubusercontent.com/Gui88KAI/Sunflower-Manor/materials/%E5%AE%A3%E5%8F%91/%E8%91%B5%E5%9B%AD.avif">
-      <img src="https://raw.githubusercontent.com/Gui88KAI/Sunflower-Manor/materials/%E5%AE%A3%E5%8F%91/%E5%B0%81%E9%9D%A2.jpg" width="100%" alt="四十秒逛完葵园：推开门，四个钟点四处地方，半边脸，拔剑，选模型，桌宠">
+      <img src="https://raw.githubusercontent.com/Gui88KAI/Sunflower-Manor/materials/%E5%AE%A3%E5%8F%91/%E5%B0%81%E9%9D%A2.jpg" width="100%" alt="四十二秒逛完葵园：换皮前后，推开门，四个钟点四处地方，半边脸，拔剑，选模型，桌宠">
     </picture>
   </a>
   <br>
-  <a href="https://github.com/Gui88KAI/Sunflower-Manor/raw/materials/%E5%AE%A3%E5%8F%91/%E8%91%B5%E5%9B%AD.mp4">下载有声音的版本</a>（40 秒，10 MB）
+  <a href="https://github.com/Gui88KAI/Sunflower-Manor/raw/materials/%E5%AE%A3%E5%8F%91/%E8%91%B5%E5%9B%AD.mp4">下载有声音的版本</a>（42 秒，10 MB）
 </p>
 
 ![开屏的四个时段：清晨、白天、傍晚、夜里](图/四个时段.jpg)
