@@ -4,6 +4,11 @@
 #   python 插件/启动器/检查/编.py plain 截图.png          没有显卡时的老办法
 #   python 插件/启动器/检查/编.py side [lost|none]       跟着窗口走的整套：垫在最底下的一扇假窗口，挪、改大小、弹菜单、换页面；lost 显卡中途掉线，none 没有显卡
 #   python 插件/启动器/检查/编.py shot [x,y,宽,高,放大]    截真窗口：shot_自己.png（没贴光）、shot_屏幕.png（看到的），给了范围再放大一块
+#   python 插件/启动器/检查/编.py slips 没弹的.png 弹着的.png   只看认出哪几块弹着的菜单、小窗口
+#   python 插件/启动器/检查/编.py pop x,y [hover|click|right] [x,y,宽,高] [seen]   真窗口里弹一下再收起来，不动鼠标；有人在用电脑就不点（CHK_WAIT=秒数 等他停手）。seen 抄屏幕上看到的
+#   python 插件/启动器/检查/编.py pops "x,y;x,y"          真窗口里挨个点开几处，看四边认得对不对、别处有没有空出一块黑
+#   python 插件/启动器/检查/编.py rows                    真窗口的侧栏里，挨着的两行都亮着的时候空不空黑：滚到最容易出毛病的位置点右键，看完滚回去
+#   python 插件/启动器/检查/编.py eye 秒数                只看不碰，有人用着的时候记下认出了什么（CHK_TIMEOUT 要比秒数大）。pop、pops、rows、eye 会存下真窗口的截图，看完就删
 # 同一项想同时跑两份（比如 pets b: 和 pets d:），各给一个 CHK_DIR=名字，东西就分开放在 dev/_chk/名字/
 # 截图要用 Claude 窗口自己画的样子（PrintWindow），别用屏幕上的，那上面已经贴了光
 import subprocess,sys,os,glob

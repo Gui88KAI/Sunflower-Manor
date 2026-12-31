@@ -3,7 +3,8 @@
 //   · 描线的那一圈金边跟着鼠标流：鼠标像一盏灯，近处的线亮，线上最亮的那一段总是横着灯的，灯一挪，金光就顺着线滑过去。只有线是金的，头发、花、脸都照原画。
 //     每条线往哪走在 画/flow.png 里（检查/flow.cs 从线稿和原画算的），一笔从头到尾的先后在 light.png 里。鼠标停久了，灯自己慢慢转
 //   · 这些全由显卡一点一点算，和本地那页（claude-startup/home.js 里的 FRAG）是一套写法，灯光已经打在素材里（dev/主题/原画.html）
-//   · 只往上加光。侧栏、字后面暗一点，中间没有字的地方就是原画的样子；盖着图片、菜单的小格子不加
+//   · 只往上加光。侧栏、字后面暗一点，中间没有字的地方就是原画的样子；盖着图片的小格子不加
+//   · 应用弹出来的菜单、小窗口是磨砂玻璃：画贴着它的边走，外面落一圈影子，它自己底下透出一点糊开的画，边上一道细细的暖光
 // 画的事都在自己的线程里，主线程（Side.cs）只管把“窗口现在长什么样”递过来。
 using System;
 using System.Collections.Generic;
@@ -25,6 +26,7 @@ class Scene {
   public int[] Head, Rule, Top, Low; public int HeadY = -1, TopY = -1, LowY = -1;      // 标题栏的底色、它下面那条线；侧栏顶上和底下的线；各在第几行，没有是 -1
   public byte[] Open; public int Across, Down;                  // 一小格一小格：255 露在外面，0 盖着别的东西
   public byte[] Words;                                          // 字的后面 255，没有字 0；和 Open 一样大
+  public Page.Slip[] Slips;                                     // 应用弹出来的菜单、小窗口，最多四块
   public byte[] Under;                                          // 底下要是应用自己那张矢量的画，这里是它的样子：换成原画
   public Scene Copy() { return (Scene)MemberwiseClone(); }
   bool? shut; public bool Shut { get { if (shut == null) { shut = false; if (Open != null) foreach (var v in Open) if (v != 255) { shut = true; break; } } return shut.Value; } }      // 有没有盖着的
@@ -32,10 +34,10 @@ class Scene {
 
 class Face : IDisposable {
   const string Hlsl = @"
-cbuffer V : register(b0) { float4 fit, eye, lidAt, knot, look, beat, pulse, column, level, size, tone, grid, seam, base, ground, head, rule, top, low, lamp, tail, veil; };
-Texture2D face : register(t0); Texture2D lids : register(t1); Texture2D light : register(t2); Texture2D hole : register(t3); Texture2D under : register(t4); Texture2D flow : register(t5); Texture2D text : register(t6);
+cbuffer V : register(b0) { float4 fit, eye, lidAt, knot, look, beat, pulse, column, level, size, tone, grid, seam, base, ground, head, rule, top, low, lamp, tail, veil, slipAt[4], slipOn[4], glass; };
+Texture2D face : register(t0); Texture2D lids : register(t1); Texture2D light : register(t2); Texture2D hole : register(t3); Texture2D under : register(t4); Texture2D flow : register(t5); Texture2D text : register(t6); Texture2D mist : register(t7);
 SamplerState even : register(s0); SamplerState dots : register(s1);
-static const float3 GROUND = float3(11, 12, 21) / 255, GOLD = float3(1, .72, .36), SKY = float3(.40, .52, 1);
+static const float3 GROUND = float3(11, 12, 21) / 255, GOLD = float3(1, .72, .36), WINE = float3(1, .30, .10), SKY = float3(.40, .52, 1);
 float4 Vs(uint i : SV_VertexID) : SV_Position { return float4(i == 2 ? 3 : -1, i == 1 ? 3 : -1, 0, 1); }
 // 挪了半格也不糊（Catmull-Rom）
 float3 crisp(Texture2D t, float2 uv, float2 n) {
@@ -56,6 +58,13 @@ float soft(float2 f) {
   float2 n = grid.xy, s = f / 12 - .5, c = floor(s), r = s - c, w0 = (1 - r) * (1 - r) * (1 - r) / 6, w1 = (4 - 6 * r * r + 3 * r * r * r) / 6, w3 = r * r * r / 6, w2 = 1 - w0 - w1 - w3, a = w0 + w1, b = w2 + w3, p = (c - .5 + w1 / a) / n, q = (c + 1.5 + w3 / b) / n;
   return (text.SampleLevel(even, p, 0).r * a.x + text.SampleLevel(even, float2(q.x, p.y), 0).r * b.x) * a.y + (text.SampleLevel(even, float2(p.x, q.y), 0).r * a.x + text.SampleLevel(even, q, 0).r * b.x) * b.y;
 }
+// 糊开的画：原画缩得很小，再软软地放大
+float3 haze(float2 uv) {
+  float2 n; mist.GetDimensions(n.x, n.y); float2 s = uv * n - .5, c = floor(s), r = s - c, w0 = (1 - r) * (1 - r) * (1 - r) / 6, w1 = (4 - 6 * r * r + 3 * r * r * r) / 6, w3 = r * r * r / 6, w2 = 1 - w0 - w1 - w3, a = w0 + w1, b = w2 + w3, p = (c - .5 + w1 / a) / n, q = (c + 1.5 + w3 / b) / n;
+  return (mist.SampleLevel(even, p, 0).rgb * a.x + mist.SampleLevel(even, float2(q.x, p.y), 0).rgb * b.x) * a.y + (mist.SampleLevel(even, float2(p.x, q.y), 0).rgb * a.x + mist.SampleLevel(even, q, 0).rgb * b.x) * b.y;
+}
+// 离圆角方块的边多远，里面是负的
+float off(float2 f, float4 b, float r) { float2 h = b.zw * .5, q = abs(f - b.xy - h) - h + r; return length(max(q, 0)) + min(max(q.x, q.y), 0) - r; }
 float4 Ps(float4 at : SV_Position) : SV_Target {
   float2 f = at.xy, p = (f - fit.xy) / fit.zw; if (p.x >= 1 || p.y >= 1) return 0;
   float asp = fit.w / fit.z, t = beat.x;
@@ -96,6 +105,14 @@ float4 Ps(float4 at : SV_Position) : SV_Target {
   // 字后面：先整个暗下去，再给亮度封个顶。亮的皮肤、花瓣压得多，本来就暗的头发几乎不动，所以画还在，只是平了，不和字抢
   if (m > .004) { float peak = max(add.r, max(add.g, add.b)), cap = lerp(1, hush.y, m), to = peak * lerp(1, hush.x, m); to = cap * (1 - exp(-to / cap)); add *= lerp(1, to / max(peak, 1e-4), smoothstep(0, .25, m)); }
   float n = (frac(52.9829189 * frac(dot(f, float2(.06711056, .00583715)))) - .5) / 255;      // 暗的地方不起条纹
+  // 应用弹出来的菜单、小窗口：它在的地方画不直接盖上去，换成糊开的一层光；四周落一圈影子，它才像浮在画上
+  float lid = 0; float3 pane = 0; [loop] for (int k = 0; k < 4; k++) if (slipOn[k].y > 0) {
+    float o = off(f, slipAt[k], slipOn[k].x), in_ = saturate(.5 - o) * slipOn[k].y, big = saturate((slipAt[k].w - 28) / 90), below = max(0, off(f - float2(0, lerp(3, 9, big)), slipAt[k], slipOn[k].x + lerp(2, 8, big))), high = saturate((f.y - slipAt[k].y) / slipAt[k].w);
+    add *= 1 - glass.z * slipOn[k].y * exp(-below * below / lerp(70, 420, big)) * (1 - in_);      // 小字条的影子小一点
+    float rim = saturate(1 - abs(o + .5)) * slipOn[k].y * lerp(1, .35, high);
+    if (in_ > lid) { lid = in_; pane = float3(glass.x * lerp(1.18, .86, high), glass.y * rim, .055); }
+  }
+  if (lid > 0) { float3 g = max(0, haze(p) - GROUND); g = max(0, lerp(dot(g, float3(.3, .6, .1)), g, 1.4)); g = pow(max(g, 1e-5), glass.w) * tone.rgb; pane = ((g * pane.x + WINE * pane.z + GOLD * pane.y) * (1 - smoothstep(.87, .992, p.x)) * size.w * size.w + n) * lid * pulse.y; open *= 1 - lid; }      // 后面压暗了的大窗口（设置那种）：几乎不透，还是它自己的颜色
   float4 B4 = tone.w < .5 || f.x < column.x ? float4(0, 0, 0, 0) : under.Load(int3(f, 0));      // 透明度是 0 的点是字
   if (B4.a < .5) {
     // 应用自己画的线和底色，两边对不上：侧栏顶上那条线比右边标题栏的低四格，底色也差一点。画连成一片以后就显得错位，这里补平：
@@ -106,12 +123,12 @@ float4 Ps(float4 at : SV_Position) : SV_Target {
     if (left && y == low.w) want = lerp(have, want, smoothstep(column.x - 120, column.x - 12, f.x));      // 侧栏底下那条，到边上淡出去
     bool erase = edge || left && (y == top.w || y == low.w); want = lerp(have, want + add, open); if (!erase) want = max(want, have);
     float3 e = (have - want) / max(have, 1 / 255.); float gone = erase ? saturate(max(e.r, max(e.g, e.b))) : 0; float3 more = max(0, want - (1 - gone) * have);
-    return float4(more > 0 ? more + n : 0, gone);
+    return float4((more > 0 ? more + n : 0) + pane, gone);
   }
   // 底下是应用自己那张矢量的画：没有字的地方换成原画，往字那边慢慢让回去
   float3 B = B4.rgb; float w = open * (1 - smoothstep(column.y - 200, column.y - 8, f.x));
   float3 T = lerp(B, GROUND + add, w), d = (B - T) / max(B, 1 / 255.); float al = saturate(max(d.r, max(d.g, d.b)));
-  return float4(max(0, T - (1 - al) * B) + n * w, al);
+  return float4(max(0, T - (1 - al) * B) + n * w + pane, al);
 }";
   // 画里的位置，都按整张画的宽高算（和 claude-startup/face.js 一样）；眼皮那块见 原画.html 的 EYE
   public static readonly float[] Eye = { .316f, .457f, .078f, .085f }, LidAt = { 128 / 1296f, 576 / 1728f, 608 / 1296f, 392 / 1728f }, Knot = { .786f, .29f, .095f };
@@ -128,6 +145,7 @@ float4 Ps(float4 at : SV_Position) : SV_Target {
   public volatile bool Failed, IsUp;                            // 显卡用不了；画出来过了
   public volatile int Frames;
   public static float[] Veil = { .40f, .10f, .97f };      // 正文的字后面：先暗到几成；亮度封顶在哪；金线去掉几成。侧栏没有这一层
+  public static float[] Glass = { .27f, .22f, .45f, .86f };      // 弹出来的小窗口：底下透出几成的画；边上那道暖光多亮；四周的影子多深；暗处提起来多少（越小越匀）
   public static Action<Card, float[], double> Peek = null; public static Func<double, int[]> Hand = null;      // 检查时用：每画一格叫一声；假的鼠标在哪儿
 
   public Face(IntPtr window, Action<string> say) { this.window = window; this.say = say; thread = new Thread(Live) { IsBackground = true, Name = "face", Priority = ThreadPriority.AboveNormal }; thread.Start(); }
@@ -165,16 +183,25 @@ float4 Ps(float4 at : SV_Position) : SV_Target {
     public void Go(double x, double y, double w, double dt) { for (int n = Math.Max(1, (int)Math.Ceiling(dt / .008)), i = 0; i < n; i++) { double h = dt / n; U += (w * w * (x - X) - 2 * w * U) * h; V += (w * w * (y - Y) - 2 * w * V) * h; X += U * h; Y += V * h; } }
   }
 
+  /** 一块弹出来的小窗口，在画这边：慢慢露出来、慢慢收掉，挪了就跟过去 */
+  class Leaf {
+    public double X, Y, W, H, R, A; public bool On;
+    public Leaf(Page.Slip p, double a) { X = p.X; Y = p.Y; W = p.W; H = p.H; R = p.Round; A = a; }
+    /** 是不是同一块：叠着一大半就是（弹出来的时候会从小变大） */
+    public bool Is(Page.Slip p) { double w = Math.Min(X + W, p.X + p.W) - Math.Max(X, p.X), h = Math.Min(Y + H, p.Y + p.H) - Math.Max(Y, p.Y); return w > 0 && h > 0 && w * h > .6 * Math.Max(W * H, p.W * (double)p.H); }
+    public void Go(Page.Slip p, double dt) { X = Near(X, p.X, dt); Y = Near(Y, p.Y, dt); W = Near(W, p.W, dt); H = Near(H, p.H, dt); R = Near(R, p.Round, dt); }
+    static double Near(double a, double b, double dt) { return Math.Abs(a - b) < .3 ? b : Ease(a, b, dt, .025); }
+  }
   void Paint(Card c, Action up) {
     // 原画、眼皮、画法都先备好，不等窗口认出来：露面的时候一格都不耽误
-    Card.Tex big, text_ = null, face = null, hole = null, under = null, lids, light, flow, none = c.Make(1, 1, 4, false), all = c.Make(1, 1, 1, false); c.Fill(none, new byte[4]); c.Fill(all, new byte[] { 255 }); int count; const int Values = 88;
+    Card.Tex big, text_ = null, face = null, hole = null, under = null, lids, light, flow, mist, none = c.Make(1, 1, 4, false), all = c.Make(1, 1, 1, false); c.Fill(none, new byte[4]); c.Fill(all, new byte[] { 255 }); int count; const int Values = 124;
     using (var b = Art("lids")) { lids = c.Load(b, false); count = b.Height / LidH; } using (var b = Art("light")) light = c.Load(b, true); using (var b = Art("flow")) flow = c.Load(b, false); using (var b = Art("face")) big = c.Load(b, false);
-    c.Seat(window, 1260, 1250); c.Setup(Hlsl, new[] { none, lids, light, all, none, flow, none }, Values);
+    c.Seat(window, 1260, 1250); c.Setup(Hlsl, new[] { none, lids, light, all, none, flow, none, none }, Values); mist = c.Shrink(big, 42, 56);
     var clock = Stopwatch.StartNew(); var gaze = new Gaze(); var v = new float[Values]; bool calm; SystemParametersInfo(0x1042, 0, out calm, 0); calm = !calm;
     double film = 0, hello = -1, show = 0, edge = 0, column = 0, dim = 1, text = .4, side = .5, middle = 1, lx = 0, ly = 0, beat = 1000 / 60.0, was = 0; var tone = Tone(Clock.Hour);
     long moved = -99999, swept = 0; var mouse = new Spot(); int fitW = 0, fitH = 0, ox = 0, oy = 0; byte[] openWas = null, underWas = null; bool fresh = true, resting = false, busy = true;
     float[] ink = null; byte[] inkPx = null, inkFrom = null; bool inkMoves = false; double seen = 0;
-    var lamp = new Lamp(); var tail = new Lamp(); double power = 0, chase = 0, swift = 0, toward = 1, wave = 0;
+    var leaves = new List<Leaf>(); var lamp = new Lamp(); var tail = new Lamp(); double power = 0, chase = 0, swift = 0, toward = 1, wave = 0;
     while (!over) {
       var s = scene; long now = clock.ElapsedMilliseconds;
       lock (acts) { foreach (var a in acts) gaze.Act(a, (long)(film * 1000)); acts.Clear(); }
@@ -196,11 +223,15 @@ float4 Ps(float4 at : SV_Position) : SV_Target {
         if (s.Words != inkFrom || inkMoves) { inkFrom = s.Words; float step = (float)(1 - Math.Exp(-dt / .11)), most = 0; for (int i = 0; i < cells; i++) { float d = s.Words[i] - ink[i]; if (d != 0) { ink[i] += Math.Abs(d) < 1 ? d : d * step; if (Math.Abs(d) > most) most = Math.Abs(d); } inkPx[i] = (byte)(ink[i] + .5f); } inkMoves = most > 1; c.Fill(text_, inkPx); }
         seen = Ease(seen, 1, dt, .15);
       } else { seen = Ease(seen, 0, dt, .25); inkMoves = false; }
-      if (bind) c.Bind(new[] { face, lids, light, hole ?? all, under ?? none, flow, text_ ?? none });
+      if (bind) c.Bind(new[] { face, lids, light, hole ?? all, under ?? none, flow, text_ ?? none, mist });
 
       // 换了页面、侧栏收起来，都是慢慢过去；刚露出来的那一格直接到位
-      double k = fresh ? 1e-6 : 1; edge = Ease(edge, s.Edge, dt, .07 * k); column = Ease(column, s.Column, dt, .12 * k); text = Ease(text, s.Text, dt, .2 * k); side = Ease(side, s.Side, dt, .2 * k); middle = Ease(middle, s.Middle, dt, .2 * k); dim = Ease(dim, s.Dim, dt, .07 * k); show = Ease(show, s.On ? 1 : 0, dt, s.On ? .10 : .05); if (fresh) { fresh = false; edge = s.Edge; column = s.Column; hello = film + 1.2; }
-      bool settling = edge != s.Edge || column != s.Column || dim != s.Dim || show != 1;
+      double k = fresh ? 1e-6 : 1; edge = Ease(edge, s.Edge, dt, .07 * k); column = Ease(column, s.Column, dt, .12 * k); text = Ease(text, s.Text, dt, .2 * k); side = Ease(side, s.Side, dt, .2 * k); middle = Ease(middle, s.Middle, dt, .2 * k); dim = Ease(dim, s.Dim, dt, .07 * k); show = Ease(show, s.On ? 1 : 0, dt, s.On ? .10 : .05);
+      // 弹出来的菜单、小窗口
+      bool turning = false; foreach (var l in leaves) l.On = false; if (s.Slips != null) foreach (var q in s.Slips) { var l = leaves.Find(z => !z.On && z.Is(q)); if (l == null) { if (leaves.Count > 3) leaves.RemoveAt(0); leaves.Add(l = new Leaf(q, fresh ? 1 : 0)); } l.On = true; l.Go(q, dt); if (l.X != q.X || l.Y != q.Y || l.W != q.W || l.H != q.H) turning = true; }
+      for (int i = leaves.Count - 1; i >= 0; i--) { var l = leaves[i]; l.A = Ease(l.A, l.On ? 1 : 0, dt, l.On ? .03 : .035); if (l.A == 0) leaves.RemoveAt(i); else if (l.A < 1) turning = true; }
+      if (fresh) { fresh = false; edge = s.Edge; column = s.Column; hello = film + 1.2; }
+      bool settling = turning || edge != s.Edge || column != s.Column || dim != s.Dim || show != 1;
 
       // 看哪儿：鼠标在动就跟着鼠标；停了，她在写就看着字，不写就看回你
       Spot m; if (Hand != null) { var at = Hand(film); m = new Spot { X = at[0], Y = at[1] }; } else GetCursorPos(out m); if (m.X != mouse.X || m.Y != mouse.Y) { mouse = m; moved = now; }
@@ -220,6 +251,7 @@ float4 Ps(float4 at : SV_Position) : SV_Target {
       Put(v, 28, edge, column, Math.Min(130, edge * .5), 0); Put(v, 32, text, side, middle, .88); Put(v, 36, s.W, s.H, 130, dim); Put(v, 40, tone[0], tone[1], tone[2], s.Under != null ? 1 : 0); Put(v, 44, s.Open == null ? 1 : s.Across, s.Open == null ? 1 : s.Down, count, 0);
       Put(v, 48, s.Seam, s.Seam == null ? 0 : 1); Put(v, 52, s.Floor, 0); Put(v, 56, s.Edge > 0 && s.Ground != null ? s.Ground : s.Floor, 0); Put(v, 60, s.Head, s.HeadY); Put(v, 64, s.Rule, 0); Put(v, 68, s.Top, s.TopY); Put(v, 72, s.Low, s.LowY);
       Put(v, 76, lamp.X, lamp.Y, power * (.80 + .45 * swift), wave); Put(v, 80, tail.X, tail.Y, power * (.45 + .75 * swift), swift); Put(v, 84, text_ == null ? 0 : seen, Veil[0], Veil[1], Veil[2]);
+      for (int i = 0; i < 4; i++) { var l = i < leaves.Count ? leaves[i] : null; if (l == null) { Put(v, 104 + i * 4, 0, 0, 0, 0); continue; } Put(v, 88 + i * 4, l.X, l.Y, l.W, l.H); Put(v, 104 + i * 4, l.R, l.A, 0, 0); } Put(v, 120, Glass);
       if (Peek != null) Peek(c, v, film);
       c.Paint(v, 0); if (!IsUp) { IsUp = true; up(); } Frames++;
       if (now - swept > 60000) { swept = now; tone = Tone(Clock.Hour); }

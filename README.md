@@ -48,7 +48,7 @@
 /plugin install sunflower-startup --marketplace Gui88KAI/Sunflower-Manor
 ```
 
-要下 120 MB 左右。网慢、两分钟没下完会失败：先在 PowerShell 里运行 `setx CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS 600000`，重开 Claude 再装。
+要下 180 MB 左右。网慢、两分钟没下完会失败：先在 PowerShell 里运行 `setx CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS 600000`，重开 Claude 再装。
 
 **2. 放一个桌面图标**　开屏动画从图标进。在 PowerShell 里运行，桌面上会多一个「Sunflower Manor」；插件更新以后再运行一遍。
 
